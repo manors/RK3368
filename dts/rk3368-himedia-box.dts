@@ -406,9 +406,145 @@
 };
 
 &tsadc {
-	status = "okay";
+	/* Disabled on mainline 6.12: pvtm_pmu clock init is missing so DATA0/1 stay 0 */
+	status = "disabled";
 	rockchip,hw-tshut-mode = <0>; /* CRU */
-	rockchip,hw-tshut-polarity = <0>; /* low, per vendor log */
+	rockchip,hw-tshut-polarity = <1>; /* high, matches upstream rk3368 boards */
+};
+
+/*
+ * CPU OPP tables from vendor DT (/dvfs/vd_arm/pd_core/clk_core_{l,b}).
+ * Both clusters share rk808 DCDC_REG1 (vdd_arm), so allow upper bound
+ * 1.35 V in each opp-microvolt tuple so regulator aggregation succeeds.
+ */
+/ {
+	cluster_l_opp: opp-table-l {
+		compatible = "operating-points-v2";
+		opp-shared;
+
+		opp-312000000 {
+			opp-hz = /bits/ 64 <312000000>;
+			opp-microvolt = <950000 950000 1350000>;
+		};
+		opp-408000000 {
+			opp-hz = /bits/ 64 <408000000>;
+			opp-microvolt = <950000 950000 1350000>;
+		};
+		opp-600000000 {
+			opp-hz = /bits/ 64 <600000000>;
+			opp-microvolt = <950000 950000 1350000>;
+		};
+		opp-696000000 {
+			opp-hz = /bits/ 64 <696000000>;
+			opp-microvolt = <975000 975000 1350000>;
+		};
+		opp-816000000 {
+			opp-hz = /bits/ 64 <816000000>;
+			opp-microvolt = <1050000 1050000 1350000>;
+		};
+		opp-1008000000 {
+			opp-hz = /bits/ 64 <1008000000>;
+			opp-microvolt = <1100000 1100000 1350000>;
+		};
+		opp-1200000000 {
+			opp-hz = /bits/ 64 <1200000000>;
+			opp-microvolt = <1250000 1250000 1350000>;
+		};
+	};
+
+	cluster_b_opp: opp-table-b {
+		compatible = "operating-points-v2";
+		opp-shared;
+
+		opp-312000000 {
+			opp-hz = /bits/ 64 <312000000>;
+			opp-microvolt = <950000 950000 1350000>;
+		};
+		opp-408000000 {
+			opp-hz = /bits/ 64 <408000000>;
+			opp-microvolt = <950000 950000 1350000>;
+		};
+		opp-600000000 {
+			opp-hz = /bits/ 64 <600000000>;
+			opp-microvolt = <975000 975000 1350000>;
+		};
+		opp-696000000 {
+			opp-hz = /bits/ 64 <696000000>;
+			opp-microvolt = <975000 975000 1350000>;
+		};
+		opp-816000000 {
+			opp-hz = /bits/ 64 <816000000>;
+			opp-microvolt = <1000000 1000000 1350000>;
+		};
+		opp-1008000000 {
+			opp-hz = /bits/ 64 <1008000000>;
+			opp-microvolt = <1100000 1100000 1350000>;
+		};
+		opp-1200000000 {
+			opp-hz = /bits/ 64 <1200000000>;
+			opp-microvolt = <1175000 1175000 1350000>;
+		};
+		opp-1416000000 {
+			opp-hz = /bits/ 64 <1416000000>;
+			opp-microvolt = <1300000 1300000 1350000>;
+		};
+		opp-1488000000 {
+			opp-hz = /bits/ 64 <1488000000>;
+			opp-microvolt = <1325000 1325000 1350000>;
+		};
+		opp-1512000000 {
+			opp-hz = /bits/ 64 <1512000000>;
+			opp-microvolt = <1350000 1350000 1350000>;
+		};
+	};
+};
+
+&cpu_l0 {
+	clocks = <&cru ARMCLKL>;
+	cpu-supply = <&vdd_arm>;
+	operating-points-v2 = <&cluster_l_opp>;
+};
+
+&cpu_l1 {
+	clocks = <&cru ARMCLKL>;
+	cpu-supply = <&vdd_arm>;
+	operating-points-v2 = <&cluster_l_opp>;
+};
+
+&cpu_l2 {
+	clocks = <&cru ARMCLKL>;
+	cpu-supply = <&vdd_arm>;
+	operating-points-v2 = <&cluster_l_opp>;
+};
+
+&cpu_l3 {
+	clocks = <&cru ARMCLKL>;
+	cpu-supply = <&vdd_arm>;
+	operating-points-v2 = <&cluster_l_opp>;
+};
+
+&cpu_b0 {
+	clocks = <&cru ARMCLKB>;
+	cpu-supply = <&vdd_arm>;
+	operating-points-v2 = <&cluster_b_opp>;
+};
+
+&cpu_b1 {
+	clocks = <&cru ARMCLKB>;
+	cpu-supply = <&vdd_arm>;
+	operating-points-v2 = <&cluster_b_opp>;
+};
+
+&cpu_b2 {
+	clocks = <&cru ARMCLKB>;
+	cpu-supply = <&vdd_arm>;
+	operating-points-v2 = <&cluster_b_opp>;
+};
+
+&cpu_b3 {
+	clocks = <&cru ARMCLKB>;
+	cpu-supply = <&vdd_arm>;
+	operating-points-v2 = <&cluster_b_opp>;
 };
 
 &uart1 {

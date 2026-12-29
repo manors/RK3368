@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""
+Safely patch `bootdelay=0` -> `bootdelay=<0..9>` inside a Rockchip RK3368
+LOADER  uboot.img (4 redundant 1 MiB copies) and recompute BOTH the
+Rockchip custom CRC32 (poly 0x04c10db7, init 0) and SHA1 header fields.
+"""
+import argparse
+import gzip
+import hashlib
+import struct
+from pathlib import Path
+
+COPY_SIZE = 0x100000
+NUM_COPIES = 4
+PAYLOAD_OFF = 0x800
+NEEDLE_PREFIX = b"bootcmd=bootrk\x00bootdelay="
+
+CRC_TBL = []
+for _i in range(256):
+    _v = _i << 24
+    for _ in range(8):
+        _v = ((_v << 1) ^ 0x04C10DB7) & 0xFFFFFFFF if (_v & 0x80000000) else (_v << 1) & 0xFFFFFFFF
+    CRC_TBL.append(_v)
+
+
+def rk_crc32(data: bytes) -> int:
+    v = 0
+    for b in data:
+        v = ((v << 8) ^ CRC_TBL[((v >> 24) ^ b) & 0xFF]) & 0xFFFFFFFF
+    return v
+
+
+def patch_copy(copy: bytearray, new_delay: str) -> bytearray:
+    magic, ver, res, load_addr, size, old_crc, hash_len = struct.unpack_from("<8sIIIIII", copy, 0)
+    if magic != b"LOADER  ":
+        raise ValueError(f"Unexpected magic: {magic!r}")
+    if hash_len != 20:
+        raise ValueError(f"Unexpected hash_len: {hash_len}")
+
+    payload_old = bytes(copy[PAYLOAD_OFF : PAYLOAD_OFF + size])
+    assert rk_crc32(payload_old) == old_crc, "Original CRC32 mismatch!"
+    old_hash = hashlib.sha1(payload_old + struct.pack("<III", load_addr, size, hash_len)).digest()
+    assert bytes(copy[32:52]) == old_hash, "Original SHA1 mismatch!"
+
+    idx = copy.find(NEEDLE_PREFIX, PAYLOAD_OFF, PAYLOAD_OFF + size)
+    if idx < 0:
+        raise ValueError("Could not find bootdelay= in default environment")
+    digit_off = idx + len(NEEDLE_PREFIX)
+    if copy[digit_off + 1] != 0:
+        raise ValueError("Expected single-digit bootdelay followed by NUL")
+
+    old_digit = chr(copy[digit_off])
+    copy[digit_off] = ord(new_delay)
+
+    # Also bypass board_late_init() forcing bootdelay back to "0":
+    #   20e408: b40000c0  cbz x0, 0x20e420  ->  14000006  b 0x20e420
+    override_off = PAYLOAD_OFF + (0x20E408 - 0x200000)
+    old_insn = struct.unpack_from("<I", copy, override_off)[0]
+    if old_insn != 0xB40000C0:
+        raise ValueError(f"Unexpected insn at {override_off:#x}: {old_insn:#x}")
+    struct.pack_into("<I", copy, override_off, 0x14000006)
+
+    # Force bootdelay inside autoboot_command():
+    #   2110ac: b948e834  ldr w20, [x1, #2280]  ->  mov w20, #new_delay
+    autoboot_off = PAYLOAD_OFF + (0x2110AC - 0x200000)
+    old_ab = struct.unpack_from("<I", copy, autoboot_off)[0]
+    if old_ab != 0xB948E834:
+        raise ValueError(f"Unexpected insn at {autoboot_off:#x}: {old_ab:#x}")
+    new_ab = 0x52800014 | (int(new_delay) << 5)
+    struct.pack_into("<I", copy, autoboot_off, new_ab)
+
+    payload_new = bytes(copy[PAYLOAD_OFF : PAYLOAD_OFF + size])
+    new_crc = rk_crc32(payload_new)
+    new_hash = hashlib.sha1(payload_new + struct.pack("<III", load_addr, size, hash_len)).digest()
+
+    struct.pack_into("<I", copy, 24, new_crc)
+    copy[32:52] = new_hash
+    print(
+        f"  patched bootdelay {old_digit}->{new_delay} @{digit_off:#x}, "
+        f"override @{override_off:#x}, autoboot @{autoboot_off:#x} ({old_ab:#x}->{new_ab:#x}), "
+        f"crc {old_crc:#x}->{new_crc:#x}, sha1 {old_hash.hex()[:12]}->{new_hash.hex()[:12]}"
+    )
+    return copy
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--in", dest="inp", required=True, type=Path)
+    p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--delay", default="5", choices=[str(i) for i in range(10)])
+    args = p.parse_args()
+
+    raw = gzip.decompress(args.inp.read_bytes()) if args.inp.suffix == ".gz" else args.inp.read_bytes()
+    if len(raw) != COPY_SIZE * NUM_COPIES:
+        raise ValueError(f"Expected {COPY_SIZE * NUM_COPIES} bytes, got {len(raw)}")
+
+    out = bytearray()
+    for i in range(NUM_COPIES):
+        print(f"Copy {i}:")
+        out += patch_copy(bytearray(raw[i * COPY_SIZE : (i + 1) * COPY_SIZE]), args.delay)
+
+    args.out.write_bytes(bytes(out))
+    print(f"Wrote {args.out} ({len(out)} bytes), sha256={hashlib.sha256(out).hexdigest()}")
+
+
+if __name__ == "__main__":
+    main()

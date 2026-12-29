@@ -71,7 +71,7 @@
 - 外挂 `05e3:0608` USB 2.0 4 口 Hub + `0bda:0179`（Realtek RTL8188EU Wi-Fi，主线 `rtl8xxxu`）
 
 ### 8. LED
-- `power-led`（蓝色）：`gpios = <&gpio3 RK_PD5 GPIO_ACTIVE_HIGH>`（`gpio3` pin 29），默认常亮
+- `power-led`（三脚双色单引脚控制）：`gpios = <&gpio3 RK_PD5 GPIO_ACTIVE_HIGH>`（`gpio3` pin 29），实测高电平为**蓝色**（默认常亮）、低电平为**红色**
 
 ### 9. 红外（IR）
 - 原厂为 `pwm@ff680030`（`rockchip,remotectl-pwm`），`pwm3-pin` 实测为 `GPIO3_PD6`（`gpio3` pin 30，非主线 `rk3368.dtsi` 中的 `GPIO3_PD5`）

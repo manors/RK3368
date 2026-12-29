@@ -143,6 +143,29 @@ if [[ -f "$WORKDIR/usr/sbin/zramswap" ]]; then
   sed -i 's|.*modprobe -r zram.*|    [ -d /sys/module/zram ] \&\& modprobe -r zram || true|' "$WORKDIR/usr/sbin/zramswap"
 fi
 
+# Install native C io-net-led daemon (eMMC + network activity on bi-color LED)
+if [[ -f "${REPO_ROOT}/tools/io_net_led.c" ]] && command -v aarch64-linux-gnu-gcc >/dev/null; then
+  echo "[led] Cross-compiling and installing io-net-led daemon"
+  aarch64-linux-gnu-gcc -O2 -Wall -Wextra -o "$WORKDIR/usr/local/sbin/io-net-led" "${REPO_ROOT}/tools/io_net_led.c"
+  aarch64-linux-gnu-strip "$WORKDIR/usr/local/sbin/io-net-led" 2>/dev/null || true
+  chmod 755 "$WORKDIR/usr/local/sbin/io-net-led"
+  cat > "$WORKDIR/etc/systemd/system/io-net-led.service" <<'EOF'
+[Unit]
+Description=Bi-color LED activity indicator (eMMC + Network TX/RX)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/io-net-led
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  ln -sf /etc/systemd/system/io-net-led.service "$WORKDIR/etc/systemd/system/multi-user.target.wants/io-net-led.service"
+fi
+
 # Enable NEC IR protocol automatically for gpio-ir-receiver (GPIO3_PD6)
 mkdir -p "$WORKDIR/etc/udev/rules.d"
 cat > "$WORKDIR/etc/udev/rules.d/90-ir-nec.rules" <<'EOF'

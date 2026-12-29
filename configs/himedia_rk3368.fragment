@@ -52,11 +52,16 @@ CONFIG_ARCH_ROCKCHIP=y
 # CONFIG_PCI is not set
 # CONFIG_DRM is not set
 # CONFIG_SOUND is not set
-# CONFIG_MEDIA_SUPPORT is not set
 # CONFIG_INFINIBAND is not set
 # CONFIG_VIRTUALIZATION is not set
 # CONFIG_HIBERNATION is not set
 # CONFIG_DEBUG_INFO is not set
+
+# Infrared receiver (GPIO3_PD6 via gpio-ir-receiver)
+CONFIG_RC_CORE=y
+CONFIG_RC_DECODERS=y
+CONFIG_IR_NEC_DECODER=y
+CONFIG_IR_GPIO_CIR=y
 
 # Ensure early console & serial1 are built-in
 CONFIG_SERIAL_EARLYCON=y

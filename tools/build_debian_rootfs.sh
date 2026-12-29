@@ -42,7 +42,7 @@ if [[ -n "$HTTP_PROXY_VAL$HTTPS_PROXY_VAL$ALL_PROXY_VAL" ]]; then
   echo "[proxy] http_proxy=${http_proxy:-<unset>} https_proxy=${https_proxy:-<unset>} all_proxy=${all_proxy:-<unset>} no_proxy=${no_proxy:-<unset>}"
 fi
 
-PACKAGES="systemd,systemd-sysv,systemd-timesyncd,udev,dbus,openssh-server,wpasupplicant,iw,iproute2,iputils-ping,isc-dhcp-client,ca-certificates,curl,sudo,nano,htop,zram-tools,locales,tzdata,kmod,e2fsprogs,parted,fdisk,usbutils,python3,firmware-realtek,wireless-regdb"
+PACKAGES="systemd,systemd-sysv,systemd-timesyncd,udev,dbus,openssh-server,wpasupplicant,iw,iproute2,iputils-ping,isc-dhcp-client,ca-certificates,curl,sudo,nano,htop,zram-tools,locales,tzdata,kmod,e2fsprogs,parted,fdisk,usbutils,python3,ir-keytable,firmware-realtek,wireless-regdb"
 
 if [[ "$(id -u)" -ne 0 ]]; then
   echo "ERROR: must run as root (sudo)" >&2
@@ -142,6 +142,12 @@ if [[ -f "$WORKDIR/usr/sbin/zramswap" ]]; then
   sed -i 's|modprobe zram || elog|test -b "${SWAP_DEV}" || modprobe zram || elog|' "$WORKDIR/usr/sbin/zramswap"
   sed -i 's|.*modprobe -r zram.*|    [ -d /sys/module/zram ] \&\& modprobe -r zram || true|' "$WORKDIR/usr/sbin/zramswap"
 fi
+
+# Enable NEC IR protocol automatically for gpio-ir-receiver (GPIO3_PD6)
+mkdir -p "$WORKDIR/etc/udev/rules.d"
+cat > "$WORKDIR/etc/udev/rules.d/90-ir-nec.rules" <<'EOF'
+ACTION=="add", SUBSYSTEM=="rc", RUN+="/usr/bin/ir-keytable -s $name -p nec"
+EOF
 
 # Configure NTP servers for boards without a working battery-backed RTC
 mkdir -p "$WORKDIR/etc/systemd/timesyncd.conf.d"

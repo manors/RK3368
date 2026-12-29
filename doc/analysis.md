@@ -45,25 +45,26 @@
 | 备份分区 / 校验 | 原厂 Android（`su`） | `/data/local/tmp/busybox dd`、`sha256sum`、`gzip`、`nc`（或 U 盘中转） |
 | 刷写 `uboot` / `boot` / `recovery` 并回读校验 | 原厂 Android（`su`） | `/data/local/tmp/busybox dd ... conv=fsync`、`head -c`、`sha256sum` |
 | 构建 Debian 13 `ext4` 镜像 | x86_64 宿主机 | [build_debian_rootfs.sh](../tools/build_debian_rootfs.sh)（设置 `EXT4_OUT` 直接输出 `640M` `ext4` 镜像） |
-| 写入 `rootfs` 至 `84M` 偏移（`mmcblk0p6`） | 原厂 Android（`su`） | `/data/local/tmp/busybox dd if=... of=/dev/block/mmcblk0 bs=1M seek=84 conv=fsync` |
-| 在线扩容至 `7.1 GiB` | 启动后的 Debian 13 | `resize2fs /dev/mmcblk0p6`（系统已自带 `e2fsprogs`） |
+| 写入 `rootfs` 至 `104M` 偏移（`mmcblk0p8`） | 原厂 Android（`su`） | `/data/local/tmp/busybox dd if=... of=/dev/block/mmcblk0 bs=1M seek=104 conv=fsync` |
+| 在线扩容至 `7.0 GiB` | 启动后的 Debian 13 | `resize2fs /dev/mmcblk0p8`（系统已自带 `e2fsprogs`） |
 
 示例（在原厂 Android TTL `su` 下，假设静态 `busybox` 位于 `/data/local/tmp/busybox`，镜像已通过 U 盘或 `busybox nc` 传至 `/data/local/tmp/`）：
 
 ```sh
 BB=/data/local/tmp/busybox
-# 1. 刷入 bootdelay=1 的 U-Boot 并回读校验
-$BB dd if=/data/local/tmp/uboot_bootdelay1.img of=/dev/block/mmcblk0p1 bs=1M conv=fsync
+# 1. 刷入 bootdelay=1（含 HDMI 防 CVBS 回落补丁）的 U-Boot 并回读校验
+$BB dd if=/data/local/tmp/uboot_bootdelay1_hdmi.img of=/dev/block/mmcblk0p1 bs=1M conv=fsync
 $BB sync
 $BB sha256sum /dev/block/mmcblk0p1
 
-# 2. 写入宿主机构建好的 Debian 13 ext4 镜像至 84M 偏移（mmcblk0p6 起始位置）
-$BB dd if=/data/local/tmp/trixie_rootfs.img of=/dev/block/mmcblk0 bs=1M seek=84 conv=fsync
+# 2. 写入宿主机构建好的 Debian 13 ext4 镜像至 104M 偏移（mmcblk0p8 起始位置）
+$BB dd if=/data/local/tmp/trixie_rootfs.img of=/dev/block/mmcblk0 bs=1M seek=104 conv=fsync
 
-# 3. 刷入主线 Linux 6.12.123 内核至 boot (mmcblk0p4)，并回读校验
-$BB dd if=/data/local/tmp/boot_6.12_trixie.img of=/dev/block/mmcblk0p4 bs=1M conv=fsync
+# 3. 写入 720p BMP 至 logo (mmcblk0p5)，主线内核至 boot (mmcblk0p6) 并回读校验
+$BB dd if=/data/local/tmp/logo_ceratopsian.bmp of=/dev/block/mmcblk0p5 bs=1M conv=fsync
+$BB dd if=/data/local/tmp/boot_8p_720p.img of=/dev/block/mmcblk0p6 bs=1M conv=fsync
 $BB sync
-$BB head -c $(wc -c < /data/local/tmp/boot_6.12_trixie.img) /dev/block/mmcblk0p4 | $BB sha256sum
+$BB head -c $(wc -c < /data/local/tmp/boot_8p_720p.img) /dev/block/mmcblk0p6 | $BB sha256sum
 ```
 
 ---
@@ -155,18 +156,18 @@ $BB head -c $(wc -c < /data/local/tmp/boot_6.12_trixie.img) /dev/block/mmcblk0p4
 
 ## 七、里程碑：主线 Linux 6.12.123 LTS + Debian 13.8 (`trixie`) 持久化完成（已验证）
 
-- **内核**：`Linux 6.12.123-himedia-rk3368-dirty #6 SMP PREEMPT aarch64`（**零内核源码补丁**），持久化刷入 `boot`（`mmcblk0p4`，SHA256 回读一致）；`recovery`（`mmcblk0p5`）保留测试内核作为救援；U-Boot 保持 `bootdelay=1`。
+- **内核**：`Linux 6.12.123-himedia-rk3368-dirty SMP PREEMPT aarch64`（**零内核源码补丁**），持久化刷入 `boot`（`mmcblk0p6`，SHA256 回读一致）；`recovery`（`mmcblk0p7`）保留同款内核作为救援；U-Boot 保持 `bootdelay=1`。
 - **系统**：**Debian `13.8` (`trixie`) arm64**，`systemd` 启动至 `rk3368 login:` 全程（含前次关机）约 **19.9s**，**`systemctl --failed` 为 0 项**。
 - **最终 eMMC 8 分区布局（`PARM` + `blkdevparts`，`0..104M` 4M 对齐，底层引导 → 静态配置/资源 → 双等大内核 → 系统数据）**：
   - `mmcblk0p1` `4M@8M(uboot)` — `bootdelay=1` + HDMI HPD 跳过 + PLL 超时放宽（原位不动）
   - `mmcblk0p2` `4M@12M(trust)` — ATF/BL3-1（原位不动）
   - `mmcblk0p3` `4M@16M(misc)` — 启动标志（原位不动）
-  - `mmcblk0p4` `4M@20M(baseparamer)` — 48B 原始显示预设（`1920x1080@60` + `720x576i@50`）
-  - `mmcblk0p5` `16M@24M(logo)` — 独立裸 BMP 开机 Logo（U-Boot `0x21851c` 直接读前 `8 MiB`，`1080p` BMP 占 `7.91 MiB`）
+  - `mmcblk0p4` `4M@20M(baseparamer)` — 48B 原始显示预设（`1920x1080@60` + `720x576i@50`；清零即可改为 EDID 自动协商）
+  - `mmcblk0p5` `16M@24M(logo)` — 独立裸 BMP 开机 Logo（U-Boot `0x21851c` 直接读前 `8 MiB`，当前 `720p` BMP 占 `3.52 MiB`）
   - `mmcblk0p6` `32M@40M(boot)` — 持久化 Linux 6.12.123（剥离 Logo 后 **`23.06 MiB`**，余量 ~`9 MiB`）
   - `mmcblk0p7` `32M@72M(recovery)` — 救援 Linux 6.12.123（与 `boot` 等大，**`23.06 MiB`**）
   - `mmcblk0p8` `-(rootfs)`（`104M..end`）— ext4 `LABEL=rootfs`（`7.0G` 总容量 / `5.9G` 可用）
-- **冷启动 HDMI 自愈（`vop_fb_init.c`）**：冷启动时 U-Boot 可能在时钟/端接就绪前上电 DW-HDMI PHY，导致 `HDMI_PHY_STAT0` (`0xff98c010`) 为 `0x03`（`RX_SENSE0..3=0`）。`vop-fb-init` 在检测到 `HPD=1` 且 `RX_SENSE` 未全高时翻转 `HDMI_PHY_CONF0` (`0x10 -> 50ms -> 0x2e`)，50 ms 内拉回 `0xf3` 点亮 `1920x1080@60`。
+- **冷启动 HDMI 自愈（`vop_fb_init.c`）**：冷启动时 U-Boot 可能在时钟/端接就绪前上电 DW-HDMI PHY，导致 `RX_SENSE0..3=0`（`STAT0 == 0x03`）或 TMDS 状态机卡死（即使 `STAT0 == 0xf3`）。`vop-fb-init` 在 `HPD=1` 时无条件翻转 `HDMI_PHY_CONF0`（`0x10 -> 50 ms -> 0x2e`），实测在 `720p` 与 `1080p` 双显示器上均可稳定冷启动自愈。
 - **硬件与服务验收**：
   - **CPU**：8 核在线（PSCI v1.0），**`reboot` 命令**经 `syscon-reboot`（CRU `0xff760280 = 0xfdb9`）硬复位正常。
   - **内存与 Swap**：`979 MiB` 总内存 / **`842 MiB` 可用** + **`489.9 MiB` `zram0`（`lzo-rle`）**。

@@ -17,7 +17,8 @@
   - 有线网卡 `end0`：RMII + `ICPlus IP101G`（`stmmac-0:01`）
   - USB Wi-Fi `wlx<MAC>`：`05e3:0608` Hub + `0bda:0179`（Realtek RTL8188EU，主线 `rtl8xxxu` 原生驱动，开机自动加载固件）
   - 通过 DTS `vcc_host`（`GPIO0_PA4` 高有效）与 `vcc_wifi`（`GPIO3_PA5` 低有效）常开 regulator 保证冷热启动均自动枚举
-- **启动链**：原厂 2014.10 U-Boot 补丁至 `bootdelay=1`（可串口中断进入 `rkboot #`），`recovery` 分区保留救援内核，全程 `systemd --failed` 为 `0` 项
+- **启动链**：原厂 2014.10 U-Boot 补丁至 `bootdelay=1`（可串口中断进入 `rkboot #`），`recovery`（`mmcblk0p7`）保留与 `boot`（`mmcblk0p6`）同款的 Linux 6.12 救援内核，全程 `systemd --failed` 为 `0` 项
+  - **物理救砖键**：按住板载恢复按钮上电可进入 RockUSB 刷机模式（接 USB 主机时）；未接 USB 或等待超时（`Usb Timeout, Return for boot recovery!`）后会自动引导 `recovery` 分区
 - **红外与指示灯**：`gpio-ir-receiver`（`GPIO3_PD6`，NEC 协议已 udev 持久化）实测通过；三脚双色电源灯（`GPIO3_PD5`）由轻量 C 守护进程 `io-net-led` 驱动（空闲蓝灯，eMMC/网络活动按 `512 B / 50 ms` 门限闪烁红灯）
 - **网络对时**：已启用 `systemd-timesyncd`（`ntp.aliyun.com` / `ntp.tencent.com` / `pool.ntp.org`），解决无 RTC 电池导致的 `apt` 证书错误
 - **HDMI 控制台显示（零内核源码补丁）**：通过在主线 DTS 中补齐原厂 U-Boot 识别的最小占位节点（`/fb`、`lcdc0`、`hdmi@ff980000`、`display-timings/timing1`）点亮 HDMI，配合 `1280×720` `simpledrm`（`16 MiB` 预留内存）与 `vop_fb_init.c` 自动识别实际时序做硬件缩放（自适应 `720p`/`1080p`），并在 `HPD=1` 时无条件 `50 ms` 翻转 `HDMI_PHY_CONF0` 实现冷启动自愈（U-Boot 侧跳过零延时 HPD 检测防止回落 CVBS `720×288`）

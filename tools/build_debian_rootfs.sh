@@ -42,7 +42,7 @@ if [[ -n "$HTTP_PROXY_VAL$HTTPS_PROXY_VAL$ALL_PROXY_VAL" ]]; then
   echo "[proxy] http_proxy=${http_proxy:-<unset>} https_proxy=${https_proxy:-<unset>} all_proxy=${all_proxy:-<unset>} no_proxy=${no_proxy:-<unset>}"
 fi
 
-PACKAGES="systemd,systemd-sysv,udev,dbus,openssh-server,wpasupplicant,iw,iproute2,iputils-ping,isc-dhcp-client,ca-certificates,curl,sudo,nano,htop,zram-tools,locales,tzdata,kmod,e2fsprogs,parted,fdisk,usbutils,python3,firmware-realtek,wireless-regdb"
+PACKAGES="systemd,systemd-sysv,systemd-timesyncd,udev,dbus,openssh-server,wpasupplicant,iw,iproute2,iputils-ping,isc-dhcp-client,ca-certificates,curl,sudo,nano,htop,zram-tools,locales,tzdata,kmod,e2fsprogs,parted,fdisk,usbutils,python3,firmware-realtek,wireless-regdb"
 
 if [[ "$(id -u)" -ne 0 ]]; then
   echo "ERROR: must run as root (sudo)" >&2
@@ -143,10 +143,19 @@ if [[ -f "$WORKDIR/usr/sbin/zramswap" ]]; then
   sed -i 's|.*modprobe -r zram.*|    [ -d /sys/module/zram ] \&\& modprobe -r zram || true|' "$WORKDIR/usr/sbin/zramswap"
 fi
 
-# Enable serial console on ttyS1, networkd, resolved, ssh
+# Configure NTP servers for boards without a working battery-backed RTC
+mkdir -p "$WORKDIR/etc/systemd/timesyncd.conf.d"
+cat > "$WORKDIR/etc/systemd/timesyncd.conf.d/10-ntp.conf" <<EOF
+[Time]
+NTP=ntp.aliyun.com ntp.tencent.com pool.ntp.org
+FallbackNTP=0.debian.pool.ntp.org 1.debian.pool.ntp.org
+EOF
+
+# Enable serial console on ttyS1, networkd, timesyncd, ssh, zramswap
 chroot "$WORKDIR" /bin/bash -c "
   set -e
   systemctl enable systemd-networkd.service || true
+  systemctl enable systemd-timesyncd.service || true
   systemctl enable systemd-resolved.service || true
   systemctl enable ssh.service || true
   systemctl enable serial-getty@ttyS1.service || true

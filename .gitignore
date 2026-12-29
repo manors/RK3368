@@ -1,0 +1,18 @@
+# Local device backups (contains device-specific/private partitions & large images)
+backup/
+
+# Binary images & archives
+*.img
+*.img.gz
+*.img.xz
+*.img.zst
+*.tar.gz
+*.tar.xz
+*.dtb
+*.dtbo
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*~

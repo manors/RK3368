@@ -1,0 +1,827 @@
+U-Boot 2014.10-RK3368-10-00002-g19a1e56 (Nov 26 2015 - 18:39:26)
+
+CPU: rk3368
+CPU's clock information:
+    arm pll big = 816000000HZ
+    arm pll little = 600000000HZ
+    periph pll = 576000000HZ
+    ddr pll = 1584000000HZ
+    codec pll = 400000000HZ
+Board:  Rockchip platform Board
+Uboot as second level loader
+DRAM:  Found dram banks: 1
+Adding bank:0000000000200000(000000003fe00000)
+128 MiB
+storage init OK!
+Using default environment
+
+GetParam
+check parameter success
+Unknow param: MACHINE_MODEL:rk3368-box!
+Unknow param: MACHINE_ID: 007!
+Unknow param: MANUFACTURER: RK3368!
+Unknow param: PWR_HLD: 0,0,A,0,1!
+remotectl v0.1
+power key: bank-0 pin-2
+can't find dts node for ricoh619
+can't find dts node for act8846
+pmic:rk808
+SecureBootEn = 0, SecureBootLock = 0
+
+#Boot ver: 2015-07-23#2.27
+sn:<REDACTED>
+checkKey
+vbus = 1
+board_fbt_key_pressed: ir_keycode = 0x0, frt = 0
+no fuel gauge found
+no fuel gauge found
+read logo_on switch from dts [1]
+=======fbmode.mode = 0
+=FB0
+=======fbmode.mode = 0
+=FB0
+panel_info.vl_freq = 74250000
+preset hdmi resolution is 1920x1080@60-0,i=15
+preset tve resolution is 720x576@50-1,i=1
+Hdmi Devices Not Exist.
+gm7122_tve_init_panel 1
+format=0,xact=0,yact=0,xsize=0,vsize=0,xpos=0,ypos=0
+no fuel gauge found
+format=0,xact=1280,yact=720,xsize=720,vsize=576,xpos=0,ypos=0
+checkKey
+vbus = 1
+board_fbt_key_pressed: ir_keycode = 0x0, frt = 0
+Hit any key to stop autoboot:  0
+failed to find part:resource
+ERROR: [get_entry_ram]: Cannot find logo_kernel.bmp!
+Secure Boot state: 0
+kernel   @ 0x00280000 (0x00dc67b8)
+ramdisk  @ 0x05bf0000 (0x001460c3)
+bootrk: do_bootm_linux...
+   Loading Device Tree to 0000000005600000, end 000000000563b70d ... OK
+Add bank:0000000000200000, 000000003fe00000
+
+Starting kernel ...
+
+INFO:    std_svc_smc_handler: scr_el3 = 0x431
+HINFO:    std_svc_smc_handler: scr_el3 = 0x431
+INFO:    psci_get_ns_ep_info: scr_el3=0x431
+INFO:    cm_init_context: mpidr=0x1, read_scr=0x431, scr_el3=0x431, ctx:scr=0x431, elr=0x2802e0, spsr=0x3c5
+HINFO:    cm_prepare_el3_exit: scr_el3 = 0x431
+INFO:    psci_afflvl_power_on_finish: scr_el3 = 0x30
+HINFO:    std_svc_smc_handler: scr_el3 = 0x431
+INFO:    psci_get_ns_ep_info: scr_el3=0x431
+INFO:    cm_init_context: mpidr=0x2, read_scr=0x431, scr_el3=0x431, ctx:scr=0x431, elr=0x2802e0, spsr=0x3c5
+HINFO:    cm_prepare_el3_exit: scr_el3 = 0x431
+INFO:    psci_afflvl_power_on_finish: scr_el3 = 0x30
+HINFO:    std_svc_smc_handler: scr_el3 = 0x431
+INFO:    psci_get_ns_ep_info: scr_el3=0x431
+INFO:    cm_init_context: mpidr=0x3, read_scr=0x431, scr_el3=0x431, ctx:scr=0x431, elr=0x2802e0, spsr=0x3c5
+HINFO:    cm_prepare_el3_exit: scr_el3 = 0x431
+INFO:    psci_afflvl_power_on_finish: scr_el3 = 0x30
+HINFO:    std_svc_smc_handler: scr_el3 = 0x431
+INFO:    psci_get_ns_ep_info: scr_el3=0x431
+INFO:    cm_init_context: mpidr=0x100, read_scr=0x431, scr_el3=0x431, ctx:scr=0x431, elr=0x2802e0, spsr=0x3c5
+HINFO:    cm_prepare_el3_exit: scr_el3 = 0x431
+INFO:    psci_afflvl_power_on_finish: scr_el3 = 0x30
+HINFO:    std_svc_smc_handler: scr_el3 = 0x431
+INFO:    psci_get_ns_ep_info: scr_el3=0x431
+INFO:    cm_init_context: mpidr=0x101, read_scr=0x431, scr_el3=0x431, ctx:scr=0x431, elr=0x2802e0, spsr=0x3c5
+HINFO:    cm_prepare_el3_exit: scr_el3 = 0x431
+INFO:    psci_afflvl_power_on_finish: scr_el3 = 0x30
+HINFO:    std_svc_smc_handler: scr_el3 = 0x431
+INFO:    psci_get_ns_ep_info: scr_el3=0x431
+INFO:    cm_init_context: mpidr=0x102, read_scr=0x431, scr_el3=0x431, ctx:scr=0x431, elr=0x2802e0, spsr=0x3c5
+HINFO:    cm_prepare_el3_exit: scr_el3 = 0x431
+INFO:    psci_afflvl_power_on_finish: scr_el3 = 0x30
+HINFO:    std_svc_smc_handler: scr_el3 = 0x431
+INFO:    psci_get_ns_ep_info: scr_el3=0x431
+INFO:    cm_init_context: mpidr=0x103, read_scr=0x431, scr_el3=0x431, ctx:scr=0x431, elr=0x2802e0, spsr=0x3c5
+HINFO:    cm_prepare_el3_exit: scr_el3 = 0x431
+INFO:    psci_afflvl_power_on_finish: scr_el3 = 0x30
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH[    0.000000] Initializing cgroup subsys cpu
+[    0.000000] Initializing cgroup subsys cpuacct
+[    0.000000] Linux version 3.10.0 (builduser@buildhost) (gcc version 4.9 20140514 (prerelease) (GCC) ) #144 SMP PREEMPT Thu Nov 19 19:39:10 CST 2015
+[    0.000000] CPU: AArch64 Processor [410fd033] revision 3
+[    0.000000] Machine: rockchip,rk3368
+[    0.000000] recovery mode is 0
+[    0.000000] rockchip_uboot_logo_setup: mem: 0x0000000002000000@0x000000003dc00000, offset:0x0000000000000000
+[    0.000000] hdmi init vic is 4112
+[    0.000000] cvbs init tve.format is 1
+[    0.000000] efi: Getting EFI parameters from FDT:
+[    0.000000] efi: UEFI not found.
+[    0.000000] rockchip_uboot_mem_reserve: reserve 0x0000000002000000@0x000000003dc00000 for uboot logo
+[    0.000000] rockchip_ion_reserve
+[    0.000000] ion heap(cma): base(0) size(0) align(0)
+[    0.000000] ion heap(vmalloc): base(0) size(0) align(0)
+[    0.000000] cma: CMA: reserved 16 MiB at 3cc00000
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.0 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] PERCPU: Embedded 12 pages/cpu @ffffffc03fd0d000 s17856 r8192 d23104 u49152
+[    0.000000] Built 1 zonelists in Zone order, mobility grouping on.  Total pages: 258055
+[    0.000000] Kernel command line: earlyprintk=uart8250-32bit,0xff190000 console=ttyS1 androidboot.baseband=N/A androidboot.selinux=permissive androidboot.hardware=rk30board androidboot.console=ttyS1 init=/init mtdparts=rk29xxnand:0x00002000@0x00002000(uboot),0x00002000@0x00004000(trust),0x00002000@0x00006000(misc),0x00010000@0x00008000(boot),0x00010000@0x00018000(recovery),0x00038000@0Hx0H028000(backup),0x00040000@0x00060000(cache),0x00200000@0x000A0000(system),0x00008000@0x002A0000(metadata),0x00002000@0x002A8000(baseparamer),0x00400000@0x002AA000(userdata),0x00020000@0x006AA000(radical_update),0x00008000@0x006CA000(logo),0x00008000@0x006D2000(hiinfo),0x00008000@0x006DA000(hiprivate),-@0x006E2000(user) storagemedia=emmc recoverymode=0 rk808pmic=1 uboot_logo=0x02000000@0x3dc00000 loader.timestamp=2015-11-26_18:39:26 hdmi.vic=4112 tve.format=1 androidboot.serialno=<REDACTED>
+[    0.000000] PID hash table entries: 4096 (order: 3, 32768 bytes)
+[    0.000000] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes)
+[    0.000000] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes)
+[    0.000000] Memory: 1022MB = 1022MB total
+[    0.000000] Memory: 963640k/963640k available, 82888k reserved
+[    0.000000] Virtual kernel memory layout:
+[    0.000000]     vmalloc : 0xffffff8000000000 - 0xffffffbbffff0000   (245759 MB)
+[    0.000000]     vmemmap : 0xffffffbc00007000 - 0xffffffbc00e00000   (    13 MB)
+[    0.000000]     modules : 0xffffffbffc000000 - 0xffffffc000000000   (    64 MB)
+[    0.000000]     memory  : 0xffffffc000000000 - 0xffffffc03fe00000   (  1022 MB)
+[    0.000000]       .init : 0xffffffc000c1d000 - 0xffffffc000c7b5c0   (   378 kB)
+[    0.000000]       .text : 0xffffffc000080000 - 0xffffffc000c1c804   ( 11891 kB)
+[    0.000000]       .data : 0xffffffc000c7c000 - 0xffffffc000e467b8   (  1834 kB)
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=8, Nodes=1
+[    0.000000] Preemptible hierarchical RCU implementation.
+[    0.000000]  RCU dyntick-idle grace-period acceleration is enabled.
+[    0.000000] NR_IRQS:64 nr_irqs:64 0
+[    0.000000] Architected cp15 timer(s) running at 24.00MHz (virt).
+[    3.385965] Calibrating delay loop (skipped), value calculated using timer frequency.. 48.00 BogoMIPS (lpj=240000)
+[    3.385988] pid_max: default: 32768 minimum: 301
+[    3.386184] Security Framework initialized
+[    3.386222] SELinux:  Initializing.
+[    3.386367] Mount-cache hash table entries: 256
+[    3.387310] Initializing cgroup subsys debug
+[    3.387329] Initializing cgroup subsys freezer
+[    3.389214] /cpus/cpu@0: Missing clock-frequency property
+[    3.389267] /cpus/cpu@1: Missing clock-frequency property
+[    3.389318] /cpus/cpu@2: Missing clock-frequency property
+[    3.389370] /cpus/cpu@3: Missing clock-frequency property
+[    3.389478] /cpus/cpu@101: Missing clock-frequency property
+[    3.389533] /cpus/cpu@102: Missing clock-frequency property
+[    3.389589] /cpus/cpu@103: Missing clock-frequency property
+[    3.389610] hw perfevents: enabled with arm/armv8-pmuv3 PMU driver, 7 counters available
+[    3.389653] EFI services will not be available.
+[    3.390714] last_log: 0x000000003b480000 map to 0xffffff8000010000 and copy to 0xffffff8000092000, size 0x80000 early 0x13f8 (version 3.1)
+[    3.492099] CPU1: Booted secondary processor
+[    3.540840] CPU2: Booted secondary processor
+[    3.589543] CPU3: Booted secondary processor
+[    3.638431] CPU4: Booted secondary processor
+[    3.687335] CPU5: Booted secondary processor
+[    3.736240] CPU6: Booted secondary processor
+[    3.785122] CPU7: Booted secondary processor
+[    3.785299] Brought up 8 CPUs
+[    3.785345] SMP: Total of 8 processors activated (384.00 BogoMIPS).
+[    3.786595] devtmpfs: initialized
+[    3.793380] sched: registering cpufreq notifiers for scale-invariant loads
+[    3.794333] pinctrl core: initialized pinctrl subsystem
+[    3.794699] regulator-dummy: no parameters
+[    3.810917] NET: Registered protocol family 16
+[    3.812168] ion_snapshot: 0x3b780000 map to 0xffffff8000113000 and copy to 0xffffffc000f39ef0 (version 0.1)
+[    3.812520] Registered FIQ tty driver
+[    3.813325] vdso: 2 pages (1 code, 1 data)breakpoint and 4 watchpoint registers.
+[    3.814808] software IO TLB [mem 0x3b000000-0x3b400000] (4MB) mapped at [ffffffc03ae00000-ffffffc03b1fffff]
+[    3.816578] DMA: preallocated 256 KiB pool for atomic allocations
+[    3.817498] rk_clk_tree_init start!
+[    3.846216] rk_get_uboot_display_flag: uboot_logo_on = 1
+[    3.846293] rkclk_init_clks: cnt_parent = 8
+[    3.846695] rkclk_init_clks: cnt_rate = 30
+[    3.853986] syscon ff610000.syscon: regmap [mem 0xff610000-0xff6103ff] registered
+[    3.854183] syscon ff730000.syscon: regmap [mem 0xff730000-0xff730fff] registered
+[    3.854405] syscon ff738000.syscon: regmap [mem 0xff738000-0xff738fff] registered
+[    3.854623] syscon ff740000.syscon: regmap [mem 0xff740000-0xff740fff] registered
+[    3.854834] syscon ff760000.syscon: regmap [mem 0xff760000-0xff760fff] registered
+[    3.855024] syscon ff770000.syscon: regmap [mem 0xff770000-0xff770fff] registered
+[    3.855211] syscon ffac0000.syscon: regmap [mem 0xffac0000-0xffac2fff] registered
+[    3.861245] rk_iommu ff900800.iep_mmu: (iep) Enter
+[    3.861347] rk_iommu ff900800.iep_mmu: IOVMM: Created 0x3ffff000 B IOVMM from 0x10000000.
+[    3.861365] rk_iommu ff900800.iep_mmu: (iep) Initialized
+[    3.861557] rk_iommu ff950800.vip_mmu: (vip) Enter
+[    3.861624] rk_iommu ff950800.vip_mmu: IOVMM: Created 0x3ffff000 B IOVMM from 0x10000000.
+[    3.861642] rk_iommu ff950800.vip_mmu: (vip) Initialized
+[    3.861814] rk_iommu ff930300.vop_mmu: (vop) Enter
+[    3.861884] rk_iommu ff930300.vop_mmu: IOVMM: Created 0x3ffff000 B IOVMM from 0x10000000.
+[    3.861901] rk_iommu ff930300.vop_mmu: (vop) Initialized
+[    3.862092] rk_iommu ff914000.isp_mmu: (isp_mmu) Enter
+[    3.862164] rk_iommu ff914000.isp_mmu: IOVMM: Created 0x3ffff000 B IOVMM from 0x10000000.
+[    3.862181] rk_iommu ff914000.isp_mmu: (isp_mmu) Initialized
+[    3.862509] rk_iommu ff9a0440.hevc_mmu: (hevc) Enter
+[    3.862580] rk_iommu ff9a0440.hevc_mmu: IOVMM: Created 0x3ffff000 B IOVMM from 0x10000000.
+[    3.862598] rk_iommu ff9a0440.hevc_mmu: (hevc) Initialized
+[    3.862802] rk_iommu ff9a0800.vpu_mmu: (vpu) Enter
+[    3.862879] rk_iommu ff9a0800.vpu_mmu: IOVMM: Created 0x3ffff000 B IOVMM from 0x10000000.
+[    3.862896] rk_iommu ff9a0800.vpu_mmu: (vpu) Initialized
+[    3.873065] rockchip_pinctrl_probe:init ok
+[    3.874446] rk3368_pmupvtm_clk_init
+[    3.875466] need pvtm_div out of bounary! set max instead
+[    3.875481] process version: 0
+[    3.875972] channel:0, lkg:41
+[    3.875986] target-temp:80
+[    3.876436] channel:0, lkg:41
+[    3.876450] target-temp:80
+[    3.876903] channel:1, lkg:0
+[    3.901222] bio: create slab <bio-0> at 0
+[    3.901900] Rockchip hdmi driver version 2.0
+[    3.901900] .
+[    3.903528] SCSI subsystem initialized
+[    3.903715] usbcore: registered new interface driver usbfs
+[    3.903769] usbcore: registered new interface driver hub
+[    3.903938] usbcore: registered new device driver usb
+[    3.907295] rockchip_i2c ff650000.i2c: i2c-0: Rockchip I2C adapter
+[    3.908203] rockchip_i2c ff660000.i2c: i2c-1: Rockchip I2C adapter
+[    3.908371] media: Linux media interface: v0.10
+[    3.908427] Linux video capture interface: v2.00
+[    3.908502] pps_core: LinuxPPS API ver. 1 registered
+[    3.908515] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    3.908550] PTP clock support registered
+[    3.908614] i2c-core: driver [bq24296] using legacy suspend method
+[    3.908628] i2c-core: driver [bq24296] using legacy resume method
+[    3.909937] Rockchip ion module is successfully loaded (v1.1)
+[    3.910802] mbox-scpi mbox-scpi.6: Scpi initialize, version: 0x0
+[    3.911166] Advanced Linux Sound Architecture Driver Initialized.
+[    3.911635] Bluetooth: Core ver 2.16
+[    3.911686] NET: Registered protocol family 31
+[    3.911700] Bluetooth: HCI device and connection manager initialized
+[    3.911721] Bluetooth: HCI socket layer initialized
+[    3.911738] Bluetooth: L2CAP socket layer initialized
+[    3.911771] Bluetooth: SCO socket layer initialized
+[    3.912075] cfg80211: Calling CRDA to update world regulatory domain
+[    3.914380] The device is not syr82x fffffff5
+[    3.914410] syr82x: probe of 0-0040 failed with error -11
+[    3.915037] rk808_i2c_probe,line=1355
+[    3.915644] rk808_pre_init,line=1224
+[    3.933361] vdd_arm: 712 <--> 1500 mV at 1100 mV
+[    3.934010] vdd_logic: invalid configuration
+[    3.934023] vdd_logic: failed to set suspend state
+[    3.934107] failed to register 1 regulator
+[    3.934197] i2c-core: driver [rk818] using legacy suspend method
+[    3.934210] i2c-core: driver [rk818] using legacy resume method
+[    3.936074] This platfrom have not i2s_mclk,no need to set i2s_mclk.
+[    3.937099] Switching to clocksource arch_sys_counter
+[    3.968215] rga: Module initialized.
+[    3.968656] rga2 ff920000.rga: rga ion client create success!
+[    3.968817] rga: Driver loaded succesfully
+[    3.969079] fb disp policy is box
+[    3.969130] rk-fb rockchip-fb: rk fb ion client create success!
+[    3.969146] rk-fb rockchip-fb: rockchip framebuffer driver probe
+[    3.969611] rk-screen rk_screen.11: rockchip screen probe success
+[    3.970033] rk31xx-lvds ff968000.lvds: rk31xx_lvds_probe,type=1
+[    3.970339] rk31xx-lvds rk31xx-lvds: rk31xx lvds driver probe success
+[    3.971111] rk3368-lcdc ff930000.lcdc: lcdc_dev->regs=0xffffff8000280000
+[    3.971510] graphics fb0: rockchip framebuffer registerd:fb0
+[    3.971905] graphics fb1: rockchip framebuffer registerd:fb1
+[    3.972100] graphics fb2: rockchip framebuffer registerd:fb2
+[    3.972292] graphics fb3: rockchip framebuffer registerd:fb3
+[    3.972479] graphics fb4: rockchip framebuffer registerd:fb4
+[    3.973108] rk3368-lcdc lcdc0: lcdc0: dclk:27000000>>fps:22
+[    3.979305] alloc_buffer:ion_phy_addr=0x10000000
+[    3.981177] fb0:phy:10000000>>vir:ffffff8000291000>>len:0x800000
+[    4.083017] rk_iommu ff930300.vop_mmu: rockchip_iommu_attach_device: Attached new IOMMU with pgtable 0x3acae000
+[    4.142123] rk3368-lcdc lcdc0: lcdc0 probe ok, iommu enabled
+[    4.144209] NET: Registered protocol family 2
+[    4.145081] TCP established hash table entries: 8192 (order: 5, 131072 bytes)
+[    4.145332] TCP bind hash table entries: 8192 (order: 5, 131072 bytes)
+[    4.145578] TCP: Hash tables configured (established 8192 bind 8192)
+[    4.145659] TCP: reno registered
+[    4.145678] UDP hash table entries: 512 (order: 2, 16384 bytes)
+[    4.145731] UDP-Lite hash table entries: 512 (order: 2, 16384 bytes)
+[    4.146061] NET: Registered protocol family 1
+[    4.146392] RPC: Registered named UNIX socket transport module.
+[    4.146407] RPC: Registered udp transport module.
+[    4.146419] RPC: Registered tcp transport module.
+[    4.146431] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    4.147295] Unpacking initramfs...
+[    4.309390] Freeing initrd memory: 1304K (ffffffc0059f0000 - ffffffc005b36000)
+[    4.310506] rknandbase v1.0 2014-03-31
+[    4.310683] rknand: probe of ff400000.nandc failed with error -1
+[    4.310764] rknand: probe of ff400000.nandc0 failed with error -1
+[    4.310902] rknand_driver:ret = 0
+[    4.311079] vcodec_service: probe device ff9a0000.vpu_combo
+[    4.331040] vcodec_service: ff9a0000.vpu_combo: power on
+[    4.331168] vcodec_service: probe device vpu_service.15
+[    4.331195] vcodec_service: checking hw id 4831
+[    4.339690] vcodec_service: probe device hevc_service.16
+[    4.339727] vcodec_service: checking hw id 6867
+[    4.340469] vcodec_service: ff9a0000.vpu_combo: power off...
+[    4.340507] vcodec_service: done
+[    4.340519] vcodec_service: init success
+[    4.342171] audit: initializing netlink socket (disabled)
+[    4.342221] type=2000 audit(0.900:1): initialized
+[    4.381767] NTFS driver 2.1.30 [Flags: R/W DEBUG].
+[    4.382003] fuse init (API version 7.22)
+[    4.382473] msgmni has been set to 1916
+[    4.496797] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 246)
+[    4.496817] io scheduler noop registered
+[    4.496829] io scheduler deadline registered
+[    4.496948] io scheduler cfq registered (default)
+[    4.498919] !!!!!!!!!!!!!!!!!!!!!!!!!!no hdmi
+[    4.516257] reset hdmi
+[    4.516426] rockchip-hdmiv2 ff980000.hdmi: rockchip hdmiv2 probe sucess.
+[    4.517449] IEP Power ON
+[    4.517499] iep ion client create success!
+[    4.518010] rk_iommu ff900800.iep_mmu: rockchip_iommu_attach_device: Attached new IOMMU with pgtable 0x3aca8000
+[    4.518024] IEP Power OFF
+[    4.518047] IEP Driver loaded succesfully
+[    4.518191] Module initialized.
+[    4.518549] switch:en=1,lcdc_id=0,screen type=1,cur type=1
+[    4.560002] rk_battery_charger_detect_cb , battery_charger_detect 2
+[    4.812980] rk_fb_switch_screen: wait update_regs_wait timeout
+[    4.813018] rk3368-lcdc lcdc0: lcdc0: dclk:27000000>>fps:52
+[    4.813094] gm7122_tve_probe tv encoder probe ok!
+[    4.814701] dma-pl330 ff600000.pdma: Loaded driver for PL330 DMAC-2364208
+[    4.814726] dma-pl330 ff600000.pdma:         DBUFF-32x8bytes Num_Chans-6 Num_Peri-12 Num_Events-12
+[    4.816562] dma-pl330 ff250000.pdma: Loaded driver for PL330 DMAC-2364208
+[    4.816586] dma-pl330 ff250000.pdma:         DBUFF-128x8bytes Num_Chans-8 Num_Peri-20 Num_Events-16
+[    4.817077] vdd_logic: 900 <--> 1375 mV at 1000 mV
+[    4.817483] rk_serial.c v1.8 2014-03-04
+[    4.817912] ff180000.serial: ttyS0 at MMIO 0xff180000 (irq = 87) is a rk29_serial.0
+[    4.818171] serial ff180000.serial: membase ffffff8002ae2000
+[    4.818365] ff190000.serial: ttyS1 at MMIO 0xff190000 (irq = 88) is a rk29_serial.1
+[    4.819966] console [ttyS1] enabled
+[    4.820200] serial ff190000.serial: membase ffffff8002ae4000
+[    4.820336] ff690000.serial: ttyS2 at MMIO 0xff690000 (irq = 89) is a rk29_serial.2
+[    4.820537] serial ff690000.serial: membase ffffff8002ae6000
+[    4.824156] loop: module loaded
+[    4.824253] i2c-core: driver [mpu6050B1] using legacy suspend method
+[    4.824270] i2c-core: driver [mpu6050B1] using legacy resume method
+[    4.824290] mpu_init: Probe name mpu6050B1
+[    4.824457] ak8963_mod_init: Probe name ak8963_mod
+[    4.825403] SCSI Media Changer driver v0.25
+[    4.825828] tun: Universal TUN/TAP device driver, 1.6
+[    4.825846] tun: (C) 1999-2004 Max Krasnyansky <maxk@qualcomm.com>
+[    4.826618] stmmac_probe_config_dt: Can not read property: pmu_regulator.
+[    4.826641] stmmac_probe_config_dt: clock input/output? (output).
+[    4.826658] stmmac_probe_config_dt: TX delay(0x30).
+[    4.826674] stmmac_probe_config_dt: RX delay(0x10).
+[    4.826821] stmmac_probe_config_dt: is rockchip,rk3368-gmac
+[    4.826835] stmmc_pltfr_init:
+[    4.826848] stmmc_pltfr_init: ERROR: Get power-gpio failed.
+[    4.826871] stmmc_pltfr_init: init for RMII
+[    4.827182] stmmac - user ID: 0x10, Synopsys ID: 0x35
+[    4.827197]  Normal descriptors
+[    4.827210]  Ring mode enabled
+[    4.827222]  DMA HW capability register supported
+[    4.827237]  RX Checksum Offload Engine supported (type 2)
+[    4.827251]  TX Checksum insertion supported
+[    4.827264]  Wake-Up On Lan supported
+[    4.827306]  Enable RX Mitigation via HW Watchdog Timer
+[    4.827849] PPP generic driver version 2.4.2
+[    4.828054] PPP BSD Compression module registered
+[    4.828071] PPP Deflate Compression module registered
+[    4.828103] PPP MPPE Compression module registered
+[    4.828119] NET: Registered protocol family 24
+[    4.828163] SLIP: version 0.8.4-NET3.019-NEWTTY (dynamic channels, max=256) (6 bit encapsulation enabled).
+[    4.828180] CSLIP: code copyright 1989 Regents of the University of California.
+[    4.828197] Rockchip WiFi SYS interface (V1.00) ...
+[    4.828242] esp_mem_init enter date Nov 18 2015 17:29:13
+[    4.828257] esp_mem_init VERSION [V2.5]
+[    4.828313] esp_mem_init complete
+[    4.828386] usbcore: registered new interface driver catc
+[    4.828438] usbcore: registered new interface driver kaweth
+[    4.828454] pegasus: v0.9.3 (2013/04/25), Pegasus/Pegasus II USB Ethernet driver
+[    4.828505] usbcore: registered new interface driver pegasus
+[    4.828557] usbcore: registered new interface driver rtl8150
+[    4.828607] usbcore: registered new interface driver r8152
+[    4.828623] hso: drivers/net/usb/hso.c: Option Wireless
+[    4.828710] usbcore: registered new interface driver hso
+[    4.828766] usbcore: registered new interface driver asix
+[    4.828818] usbcore: registered new interface driver ax88179_178a
+[    4.828870] usbcore: registered new interface driver cdc_ether
+[    4.828922] usbcore: registered new interface driver cdc_eem
+[    4.828973] usbcore: registered new interface driver dm9601
+[    4.829028] usbcore: registered new interface driver dm9620
+[    4.829090] usbcore: registered new interface driver smsc75xx
+[    4.829150] usbcore: registered new interface driver smsc95xx
+[    4.829202] usbcore: registered new interface driver gl620a
+[    4.829271] usbcore: registered new interface driver net1080
+[    4.829332] usbcore: registered new interface driver plusb
+[    4.829385] usbcore: registered new interface driver rndis_host
+[    4.829436] usbcore: registered new interface driver cdc_subset
+[    4.829490] usbcore: registered new interface driver zaurus
+[    4.829548] usbcore: registered new interface driver MOSCHIP usb-ethernet driver
+[    4.829621] usbcore: registered new interface driver int51x1
+[    4.829677] usbcore: registered new interface driver kalmia
+[    4.829728] usbcore: registered new interface driver ipheth
+[    4.829781] usbcore: registered new interface driver sierra_net
+[    4.829833] usbcore: registered new interface driver cx82310_eth
+[    4.829892] usbcore: registered new interface driver cdc_ncm
+[    4.829948] usbcore: registered new interface driver qmi_wwan
+[    4.830001] usbcore: registered new interface driver cdc_mbim
+[    4.830018] ehci_hcd: USB 2.0 'Enhanced' Host Controller (EHCI) Driver
+[    4.830033] ehci-platform: EHCI generic platform driver
+[    4.830495] ehci-platform ff500000.usb: EHCI Host Controller
+[    4.830532] ehci-platform ff500000.usb: new USB bus registered, assigned bus number 1
+[    4.831144] ehci-platform ff500000.usb: irq 56, io mem 0xff500000
+[    4.842509] ehci-platform ff500000.usb: USB 2.0 started, EHCI 1.00
+[    4.842606] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002
+[    4.842628] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    4.842648] usb usb1: Product: EHCI Host Controller
+[    4.842667] usb usb1: Manufacturer: Linux 3.10.0 ehci_hcd
+[    4.842685] usb usb1: SerialNumber: ff500000.usb
+[    4.843224] hub 1-0:1.0: USB hub found
+[    4.843261] hub 1-0:1.0: 1 port detected
+[    4.843901] ohci_hcd: USB 1.1 'Open' Host Controller (OHCI) Driver
+[    4.843919] ohci-platform: OHCI generic platform driver
+[    4.844183] ohci-platform ff520000.usb: Generic Platform OHCI controller
+[    4.844219] ohci-platform ff520000.usb: new USB bus registered, assigned bus number 2
+[    4.844281] ohci-platform ff520000.usb: irq 57, io mem 0xff520000
+[    4.905544] usb usb2: New USB device found, idVendor=1d6b, idProduct=0001
+[    4.905568] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    4.905588] usb usb2: Product: Generic Platform OHCI controller
+[    4.905607] usb usb2: Manufacturer: Linux 3.10.0 ohci_hcd
+[    4.905625] usb usb2: SerialNumber: ff520000.usb
+[    4.906160] hub 2-0:1.0: USB hub found
+[    4.906193] hub 2-0:1.0: 1 port detected
+[    4.906545] usbcore: registered new interface driver cdc_acm
+[    4.906563] cdc_acm: USB Abstract Control Model driver for USB modems and ISDN adapters
+[    4.906634] usbcore: registered new interface driver usblp
+[    4.906692] usbcore: registered new interface driver cdc_wdm
+[    4.906801] usbcore: registered new interface driver usb-storage
+[    4.906855] usbcore: registered new interface driver ums-alauda
+[    4.906908] usbcore: registered new interface driver ums-cypress
+[    4.906961] usbcore: registered new interface driver ums-datafab
+[    4.907012] usbcore: registered new interface driver ums_eneub6250
+[    4.907064] usbcore: registered new interface driver ums-freecom
+[    4.907117] usbcore: registered new interface driver ums-isd200
+[    4.907168] usbcore: registered new interface driver ums-jumpshot
+[    4.907224] usbcore: registered new interface driver ums-karma
+[    4.907277] usbcore: registered new interface driver ums-onetouch
+[    4.907330] usbcore: registered new interface driver ums-sddr09
+[    4.907386] usbcore: registered new interface driver ums-sddr55
+[    4.907438] usbcore: registered new interface driver ums-usbat
+[    4.907563] usbcore: registered new interface driver usbserial
+[    4.907619] usbcore: registered new interface driver usbserial_generic
+[    4.907664] usbserial: USB Serial support registered for generic
+[    4.907719] usbcore: registered new interface driver option
+[    4.907759] usbserial: USB Serial support registered for GSM modem (1-port)
+[    4.907937] usbcore: registered new interface driver trancevibrator
+[    4.907954] usb20_otg: version 3.10a 21-DEC-2012
+[    4.908642] ffffff8002c00040
+[    4.908660] Core Release: 3.10a
+[    4.908676] Setting default values for core params
+[    4.908821] Using Buffer DMA mode
+[    4.908837] Periodic Transfer Interrupt Enhancement - disabled
+[    4.908851] Multiprocessor Interrupt Enhancement - disabled
+[    4.908866] OTG VER PARAM: 0, OTG VER FLAG: 0
+[    4.908880] ^^^^^^^^^^^^^^^^^Device Mode
+[    4.908904] Dedicated Tx FIFOs mode
+[    4.908930] pcd_init otg_dev = ffffffc0056db000
+[    4.909117] usb20_otg ff580000.usb: DWC OTG Controller
+[    4.909153] usb20_otg ff580000.usb: new USB bus registered, assigned bus number 3
+[    4.909196] usb20_otg ff580000.usb: irq 55, io mem 0x00000000
+[    4.909279] usb usb3: New USB device found, idVendor=1d6b, idProduct=0002
+[    4.909302] usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    4.909322] usb usb3: Product: DWC OTG Controller
+[    4.909340] usb usb3: Manufacturer: Linux 3.10.0 dwc_otg_hcd
+[    4.909359] usb usb3: SerialNumber: ff580000.usb
+[    4.909872] hub 3-0:1.0: USB hub found
+[    4.909909] hub 3-0:1.0: 1 port detected
+[    4.921338] usb20_host: version 3.10a 21-DEC-2012
+[    4.929666] usbcore: registered new interface driver xpad
+[    4.929737] usbcore: registered new interface driver usb_acecad
+[    4.929798] usbcore: registered new interface driver aiptek
+[    4.929855] usbcore: registered new interface driver gtco
+[    4.929915] usbcore: registered new interface driver hanwang
+[    4.929976] usbcore: registered new interface driver kbtab
+[    4.930052] usbcore: registered new interface driver wacom
+[    4.951189] sensor_register_slave:mma8452,id=17
+[    4.951209] sensor_register_slave:gs_mc3230,id=23
+[    4.951223] gsensor_init
+[    4.951237] sensor_register_slave:mpu6880_acc,id=24
+[    4.951252] sensor_register_slave:mpu6500_acc,id=25
+[    4.951267] sensor_register_slave:cm3217,id=48
+[    4.951282] sensor_register_slave:cm3218,id=49
+[    4.951715] .. rk pwm remotectl v1.1 init
+[    4.952048] input: ff680030.pwm as /devices/ff680030.pwm/input/input0
+[    4.955717] rtc_hym8563 0-0051: clock/calendar information is no longer guaranteed
+[    4.964835] rtc_hym8563 0-0051: rtc core: registered hym8563 as rtc0
+[    4.964887] i2c /dev entries driver
+[    4.965355] IR NEC protocol handler initialized
+[    4.965372] IR RC5(x) protocol handler initialized
+[    4.965386] IR RC6 protocol handler initialized
+[    4.965400] IR JVC protocol handler initialized
+[    4.965413] IR Sony protocol handler initialized
+[    4.965428] IR RC5 (streamzap) protocol handler initialized
+[    4.965442] IR SANYO protocol handler initialized
+[    4.965455] IR MCE Keyboard/mouse protocol handler initialized
+[    4.965669] usbcore: registered new interface driver uvcvideo
+[    4.965684] USB Video Class driver (1.1.1)
+[    4.965702] CamSys driver version: v0.30.0,  CamSys head file version: v0.11.0
+[    4.965720] E:camsys_soc_init(30): camsys_soc_init exit!
+[    4.968306] D1:camsys_mipiphy_probe_cb(115): compatible is rockchip,rk3368
+[    4.968306]
+[    4.968374] D1:camsys_mipiphy_probe_cb(186): ff910000.isp mipi phy0 probe success(reg_phy: 0x0  reg_vir: 0x0  size: 0x0)
+[    4.968478] D1:camsys_mipiphy_probe_cb(183): ff910000.isp mipi phy1 probe success(reg_phy: 0xff964000  reg_vir: 0xffffff8002af0000  size: 0x4000)
+[    4.968506] D1:camsys_mipiphy_probe_cb(201): csiphy vir addr=0xffffff8002af8000
+[    4.968553] D1:camsys_mipiphy_probe_cb(210): rk_cru_base=0xffffff8002aee000
+[    4.968590] D1:camsys_mipiphy_probe_cb(214): rk_grf_base=0xffffff8002af6000
+[    4.969142] D1:camsys_platform_probe(1397): ff910000.isp memory:
+[    4.969166] D1:camsys_platform_probe(1407):     Register memory (phy: 0xff910000 vir: 0xffffff8002b20000 size: 0x10000)
+[    4.969188] D1:camsys_platform_probe(1402):     I2c memory (phy: 0x591b000 vir: 0xffffffc00571b000 size: 0x1000)
+[    4.969206] D1:camsys_init_ext_fsh_module(20): init external flash module
+[    4.969223] D1:camsys_platform_probe(1422): Probe ff910000.isp device success
+[    4.970525] i2c-core: driver [bq27320] using legacy suspend method
+[    4.970544] i2c-core: driver [bq27320] using legacy resume method
+[    4.971058] rockchip-iodomain io-domains.33: rockchip iodomain parse grf supply failed
+[    4.971091] platform io-domains.33: Driver rockchip-iodomain requests probe deferral
+[    4.971990] rockchip-thermal ff280000.tsadc: Missing tshut-polarity property, using default (low)
+[    4.972755] device-mapper: uevent: version 1.0.3
+[    4.973069] device-mapper: ioctl: 4.24.0-ioctl (2013-01-15) initialised: dm-devel@redhat.com
+[    4.980424] Bluetooth: HCI UART driver ver 2.2
+[    4.980443] Bluetooth: HCI H4 protocol initialized
+[    4.980458] Bluetooth: HCILL protocol initialized
+[    4.980828] rockchip_big_little: boot from 1
+[    4.985758] rockchip_big_little: version 1.0, suspend freq 1008 1008 MHz
+[    4.986263] cpuidle: using governor ladder
+[    4.986281] cpuidle: using governor menu
+[    4.986935] Synopsys Designware Multimedia Card Interface Driver
+[    4.987351] dwmmc_rockchip ff0f0000.rksdmmc: Version ID is 270a
+[    5.019060] Using Buffer DMA mode
+[    5.019078] Periodic Transfer Interrupt Enhancement - disabled
+[    5.019093] Multiprocessor Interrupt Enhancement - disabled
+[    5.019109] OTG VER PARAM: 0, OTG VER FLAG: 0
+[    5.019122] ^^^^^^^^^^^^^^^^^^Host Mode
+[    5.019739] dwmmc_rockchip ff0f0000.rksdmmc: Using internal DMA controller.
+[    5.020025] 3487..dw_mci_init_slot: fmin=400000, fmax=150000000 [mmc0]
+[    5.020043] mmc0 : Rockchip specific MHSC: Ver 1.13 2014-09-05
+[    5.020320] 1419..dw_mci_set_ios:  no card. [mmc0]
+[    5.039284] 1419..dw_mci_set_ios:  no card. [mmc0]
+[    5.059077] Init: Power Port (0)
+[    5.059185] dwmmc_rockchip ff0f0000.rksdmmc: DW MMC controller at irq 67, 32 bit host data width, 256 deep fifo
+[    5.059202] dwmmc_rockchip ff0f0000.rksdmmc: 1 slots initialized
+[    5.059496] rk_sdmmc: BOOT dw_mci_setup_bus: argue clk_mmc workaround out 800000Hz for init[mmc0]
+[    5.060975] dwmmc_rockchip ff0c0000.rksdmmc: Version ID is 270a
+[    5.063238] ff580000.usb resume, HPRT0:0x1000
+[    5.063351] ff580000.usb suspend, HPRT0:0x1000
+[    5.063596] dwmmc_rockchip ff0c0000.rksdmmc: Using internal DMA controller.
+[    5.064789] 3487..dw_mci_init_slot: fmin=400000, fmax=50000000 [mmc1]
+[    5.064802] mmc1 : Rockchip specific MHSC: Ver 1.13 2014-09-05
+[    5.064922] mmc1: no vmmc regulator found
+[    5.065636] 1419..dw_mci_set_ios:  no card. [mmc1]
+[    5.078663] 1419..dw_mci_set_ios:  no card. [mmc1]
+[    5.098364] dwmmc_rockchip ff0c0000.rksdmmc: DW MMC controller at irq 64, 32 bit host data width, 256 deep fifo
+[    5.098377] dwmmc_rockchip ff0c0000.rksdmmc: 1 slots initialized
+[    5.098974] dwmmc_rockchip ff0d0000.rksdmmc: Version ID is 270a
+[    5.099347] dwmmc_rockchip ff0d0000.rksdmmc: Using internal DMA controller.
+[    5.099535] 3487..dw_mci_init_slot: fmin=200000, fmax=50000000 [mmc2]
+[    5.099545] mmc2 : Rockchip specific MHSC: Ver 1.13 2014-09-05
+[    5.099768] 1419..dw_mci_set_ios:  no card. [mmc2]
+[    5.112103] mmc0: BKOPS_EN bit is not set
+[    5.113945] mmc_host mmc0: Bus speed (slot 0) = 150000000Hz (slot req 52000000Hz, actual 37500000HZ div = 2)
+[    5.113968] rk_sdmmc: BOOT dw_mci_setup_bus: argue clk_mmc workaround out normal clock [mmc0]
+[    5.113977] rk_sdmmc: ERROR dw_mci_setup_bus: div SHOULD NOT LARGER THAN ONE! [mmc0]
+[    5.113986] rk_sdmmc: BOOT dw_mci_setup_bus: workaround div = 1, host->bus_hz = 75000000 [mmc0]
+[    5.114044] rk_sdmmc: BOOT Bus speed=37500000Hz,Bus width=8bits.[mmc0]
+[    5.114793] mmc0: new high speed DDR MMC card at address 0001
+[    5.115095] mmcblk0: mmc0:0001 NCard  7.21 GiB
+[    5.115348]      uboot: 0x000400000 -- 0x000800000 (4 MB)
+[    5.115359]      trust: 0x000800000 -- 0x000c00000 (4 MB)
+[    5.115368]       misc: 0x000c00000 -- 0x001000000 (4 MB)
+[    5.115377]       boot: 0x001000000 -- 0x003000000 (32 MB)
+[    5.115386]   recovery: 0x003000000 -- 0x005000000 (32 MB)
+[    5.115396]     backup: 0x005000000 -- 0x00c000000 (112 MB)
+[    5.115405]      cache: 0x00c000000 -- 0x014000000 (128 MB)
+[    5.115414]     system: 0x014000000 -- 0x054000000 (1024 MB)
+[    5.115423]   metadata: 0x054000000 -- 0x055000000 (16 MB)
+[    5.115432] baseparamer: 0x055000000 -- 0x055400000 (4 MB)
+[    5.115441]   userdata: 0x055400000 -- 0x0d5400000 (2048 MB)
+[    5.115450] radical_update: 0x0d5400000 -- 0x0d9400000 (64 MB)
+[    5.115460]       logo: 0x0d9400000 -- 0x0da400000 (16 MB)
+[    5.115469]     hiinfo: 0x0da400000 -- 0x0db400000 (16 MB)
+[    5.115478]  hiprivate: 0x0db400000 -- 0x0dc400000 (16 MB)
+[    5.115487]       user: 0x0dc400000 -- 0x1cdd00000 (3865 MB)
+[    5.115521]  mmcblk0: p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p161419..dw_mci_set_ios:  no card. [mmc1]
+[    5.118057] 1419..dw_mci_set_ios:  no card. [mmc2]
+[    5.137748] dwmmc_rockchip ff0d0000.rksdmmc: DW MMC controller at irq 65, 32 bit host data width, 256 deep fifo
+[    5.137760] dwmmc_rockchip ff0d0000.rksdmmc: 1 slots initialized
+[    5.138076] leds-gpio power-led.32: pins are not configured from the driver
+[    5.138323] hidraw: raw HID events driver (C) Jiri Kosina
+[    5.139802] usbcore: registered new interface driver usbhid
+[    5.139814] usbhid: USB HID core driver
+[    5.140110] zram: Created 1 device(s) ...
+[    5.140212] ashmem: initialized
+[    5.140315] logger: created 256K log 'log_main'
+[    5.140403] 1419..dw_mci_set_ios:  no card. [mmc2]
+[    5.141423] logger: created 256K log 'log_events'
+[    5.141514] logger: created 256K log 'log_radio'
+[    5.141609] logger: created 256K log 'log_system'
+[    5.142547] --es8316_init--start--
+[    5.143324] rockchip-spdif ff880000.spdif: spdif ready.
+[    5.143596] rockchip-rt5631 rockchip-rt5631.29: ASoC: CODEC (null) not registered
+[    5.143632] rockchip_rt5631_audio_probe() register card failed:-517
+[    5.143650] platform rockchip-rt5631.29: Driver rockchip-rt5631 requests probe deferral
+[    5.143859] rockchip-rt3261 rockchip-rt3224.30: ASoC: CODEC (null) not registered
+[    5.143883] rockchip_rt3261_audio_probe() register card failed:-517
+[    5.143898] platform rockchip-rt3224.30: Driver rockchip-rt3261 requests probe deferral
+[    5.144072] rockchip-rk1000 rockchip-rk1000.28: ASoC: CODEC (null) not registered
+[    5.144095] rockchip_rk1000_audio_probe() register card failed:-517
+[    5.144109] platform rockchip-rk1000.28: Driver rockchip-rk1000 requests probe deferral
+[    5.145847] rockchip-hdmi-i2s rockchip-hdmi-i2s.26:  rk-hdmi-i2s-hifi <-> rockchip-i2s.0 mapping ok
+[    5.146355] u32 classifier
+[    5.146365]     Actions configured
+[    5.146376] Netfilter messages via NETLINK v0.30.
+[    5.146426] nf_conntrack version 0.5.0 (7666 buckets, 30664 max)
+[    5.146680] ctnetlink v0.93: registering with nfnetlink.
+[    5.146736] NF_TPROXY: Transparent proxy support initialized, version 4.1.0
+[    5.146744] NF_TPROXY: Copyright (c) 2006-2007 BalaBit IT Ltd.
+[    5.146984] xt_time: kernel timezone is -0000
+[    5.147166] ip_tables: (C) 2000-2006 Netfilter Core Team
+[    5.147318] arp_tables: (C) 2002 David S. Miller
+[    5.147355] TCP: cubic registered
+[    5.147362] Initializing XFRM netlink socket
+[    5.147667] NET: Registered protocol family 10
+[    5.148241] mip6: Mobile IPv6
+[    5.148271] ip6_tables: (C) 2000-2006 Netfilter Core Team
+[    5.148417] sit: IPv6 over IPv4 tunneling driver
+[    5.148748] NET: Registered protocol family 17
+[    5.148774] NET: Registered protocol family 15
+[    5.148831] Bridge firewalling registered
+[    5.148844] Ebtables v2.0 registered
+[    5.149014] Bluetooth: RFCOMM TTY layer initialized
+[    5.149036] Bluetooth: RFCOMM socket layer initialized
+[    5.149045] Bluetooth: RFCOMM ver 1.11
+[    5.149053] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[    5.149060] Bluetooth: BNEP filters: protocol multicast
+[    5.149075] Bluetooth: BNEP socket layer initialized
+[    5.149084] Bluetooth: HIDP (Human Interface Emulation) ver 1.2
+[    5.149097] Bluetooth: HIDP socket layer initialized
+[    5.149124] l2tp_core: L2TP core driver, V2.0
+[    5.149139] l2tp_ppp: PPPoL2TP kernel driver, V2.0
+[    5.149147] [WLAN_RFKILL]: Enter rfkill_wlan_init
+[    5.149356] [WLAN_RFKILL]: Enter rfkill_wlan_probe
+[    5.149408] [WLAN_RFKILL]: wlan_platdata_parse_dt: wifi_chip_type = rtl8189es
+[    5.149418] [WLAN_RFKILL]: wlan_platdata_parse_dt: enable wifi power control.
+[    5.149427] [WLAN_RFKILL]: wlan_platdata_parse_dt: disable wifi io reference voltage control.
+[    5.149436] [WLAN_RFKILL]: wlan_platdata_parse_dt: wifi power controled by gpio.
+[    5.149488] [WLAN_RFKILL]: wlan_platdata_parse_dt: get property: WIFI,poweren_gpio = 101, flags = 0.
+[    5.149523] [WLAN_RFKILL]: wlan_platdata_parse_dt: get property: WIFI,host_wake_irq = 102, flags = 0.
+[    5.149532] [WLAN_RFKILL]: rfkill_wlan_probe: init gpio
+[    5.149565] [WLAN_RFKILL]: rockchip_wifi_voltage_select: wifi & sdio reference voltage: 1.8V
+[    5.149574] [WLAN_RFKILL]: Exit rfkill_wlan_probe
+[    5.149626] [BT_RFKILL]: Enter rfkill_rk_init
+[    5.150631] Registering SWP/SWPB emulation handler
+[    5.150646] rockchip_uboot_mem_late_init: Freeing uboot logo memory: 0x0000000002000000@0x000000003dc00000
+[    5.156251] regulator-dummy: disabling
+[    5.156717] rockchip-iodomain io-domains.33: rockchip iodomain parse grf supply failed
+[    5.156744] platform io-domains.33: Driver rockchip-iodomain requests probe deferral
+[    5.157048] rockchip-rt5631 rockchip-rt5631.29: ASoC: CODEC (null) not registered
+[    5.157083] rockchip_rt5631_audio_probe() register card failed:-517
+[    5.157097] platform rockchip-rt5631.29: Driver rockchip-rt5631 requests probe deferral
+[    5.157326] rockchip-rt3261 rockchip-rt3224.30: ASoC: CODEC (null) not registered
+[    5.157411] rockchip_rt3261_audio_probe() register card failed:-517
+[    5.157429] platform rockchip-rt3224.30: Driver rockchip-rt3261 requests probe deferral
+[    5.157673] rockchip-rk1000 rockchip-rk1000.28: ASoC: CODEC (null) not registered
+[    5.157700] rockchip_rk1000_audio_probe() register card failed:-517
+[    5.157714] platform rockchip-rk1000.28: Driver rockchip-rk1000 requests probe deferral
+[    5.157965] pcd_pullup, is_on 0
+[    5.158011] WARN::dwc_otg_handle_mode_mismatch_intr:69: Mode Mismatch Interrupt: currently in Host mode
+[    5.158011]
+[    5.158112] file system registered
+[    5.159815] android_usb gadget: Mass Storage Function, version: 2009/09/11
+[    5.159851] android_usb gadget: Number of LUNs=2
+[    5.159885]  lun0: LUN: removable file: (no medium)
+[    5.159917]  lun1: LUN: removable file: (no medium)
+[    5.160422] android_usb gadget: android_usb ready
+[    5.160647] sensor_init: Probe name sensors
+[    5.160702] sensor-dev.c v1.4 add angle calculation support between two gsensors 2013-09-01
+[    5.162387] rtc_hym8563 0-0051: hctosys: invalid date/time
+[    5.185176] rockchip-spdif-card rockchip-spdif-card.27:  rk-hdmi-spdif-hifi <-> ff880000.spdif mapping ok
+[    5.186039] rk3688_suspend_init read val error
+[    5.186056] clk: Not disabling unused clocks
+[    5.186204] rockchip-iodomain io-domains.33: rockchip iodomain parse grf supply failed
+[    5.186230] platform io-domains.33: Driver rockchip-iodomain requests probe deferral
+[    5.186392] usbcore: registered new interface driver snd-usb-audio
+[    5.186409] ALSA device list:
+[    5.186423]   #0: RK-HDMI-I2S
+[    5.186436]   #1: RK-SPDIF-CARD
+[    5.186537] rockchip-rt5631 rockchip-rt5631.29: ASoC: CODEC (null) not registered
+[    5.186567] rockchip_rt5631_audio_probe() register card failed:-517
+[    5.186583] platform rockchip-rt5631.29: Driver rockchip-rt5631 requests probe deferral
+[    5.186929] rockchip-rt3261 rockchip-rt3224.30: ASoC: CODEC (null) not registered
+[    5.186951] Freeing unused kernel memory: 376K (ffffffc000c1d000 - ffffffc000c7b000)
+[    5.186965] rockchip_rt3261_audio_probe() register card failed:-517
+[    5.186978] platform rockchip-rt3224.30: Driver rockchip-rt3261 requests probe deferral
+[    5.187198] rockchip-rk1000 rockchip-rk1000.28: ASoC: CODEC (null) not registered
+[    5.187225] rockchip_rk1000_audio_probe() register card failed:-517
+[    5.187240] platform rockchip-rk1000.28: Driver rockchip-rk1000 requests probe deferral
+[    5.226458] usb 1-1: new high-speed USB device number 2 using ehci-platform
+[    5.375883] usb 1-1: New USB device found, idVendor=05e3, idProduct=0608
+[    5.375939] usb 1-1: New USB device strings: Mfr=0, Product=1, SerialNumber=0
+[    5.376294] usb 1-1: Product: USB2.0 Hub
+[    5.378105] hub 1-1:1.0: USB hub found
+[    5.378590] hub 1-1:1.0: 4 ports detected
+[    5.382098] rockchip-iodomain io-domains.33: rockchip iodomain parse grf supply failed
+[    5.382184] platform io-domains.33: Driver rockchip-iodomain requests probe deferral
+[    5.382975] rockchip-rt5631 rockchip-rt5631.29: ASoC: CODEC (null) not registered
+[    5.383067] rockchip_rt5631_audio_probe() register card failed:-517
+[    5.383120] platform rockchip-rt5631.29: Driver rockchip-rt5631 requests probe deferral
+[    5.383964] rockchip-rt3261 rockchip-rt3224.30: ASoC: CODEC (null) not registered
+[    5.384047] rockchip_rt3261_audio_probe() register card failed:-517
+[    5.384100] platform rockchip-rt3224.30: Driver rockchip-rt3261 requests probe deferral
+[    5.384746] rockchip-rk1000 rockchip-rk1000.28: ASoC: CODEC (null) not registered
+[    5.384823] rockchip_rk1000_audio_probe() register card failed:-517
+[    5.384873] platform rockchip-rk1000.28: Driver rockchip-rk1000 requests probe deferral
+[    5.397135] type=1403 audit(1.970:2): policy loaded auid=4294967295 ses=4294967295
+[    5.492039] ## ehci_platform_bus_suspend
+[    5.493357] init: /init.rc: 663: invalid option 'chmod'
+[    5.501064] init: invalid gid 'trace'
+[    5.667358] init: /dev/hw_random not found
+[    5.667581] keychord: using input dev ff680030.pwm for fevent
+[    5.685630] pm policy 0 -> 1
+[    5.687873] init: /dev/hw_random not found
+[    5.690721] fs_mgr: Running /sbin/resize2fs on /dev/block/platform/ff0f0000.rksdmmc/by-name/system
+[    5.692343] resize2fs: resize2fs 1.42.9 (28-Dec-2013)resize2fs: The filesystem is already 262144 blocks long.  Nothing to do!resize2fs:
+[    5.697475] EXT4-fs (mmcblk0p8): Ignoring removed nomblk_io_submit option
+[    5.705284] EXT4-fs (mmcblk0p8): mounted filesystem with ordered data mode. Opts: nomblk_io_submit,errors=remount-ro
+[    5.705473] fs_mgr: check_fs(): mount(/dev/block/platform/ff0f0000.rksdmmc/by-name/system,/system,ext4)=0
+[    5.708593] fs_mgr: Running /sbin/e2fsck on /dev/block/platform/ff0f0000.rksdmmc/by-name/system
+[    5.718819] e2fsck: e2fsck 1.42.9 (28-Dec-2013)
+[    5.718930] e2fsck: /dev/block/platform/ff0f0000.rksdmmc/by-name/system: clean, 2018/65536 files, 168576/262144 blocks
+[    5.725947] EXT4-fs (mmcblk0p8): mounted filesystem with ordered data mode. Opts: noauto_da_alloc
+[    5.726107] fs_mgr: __mount(source=/dev/block/platform/ff0f0000.rksdmmc/by-name/system,target=/system,type=ext4)=0
+[    5.742065] EXT4-fs (mmcblk0p7): recovery complete
+[    5.742940] EXT4-fs (mmcblk0p7): mounted filesystem with ordered data mode. Opts: noauto_da_alloc,discard
+[    5.743092] fs_mgr: __mount(source=/dev/block/platform/ff0f0000.rksdmmc/by-name/cache,target=/cache,type=ext4)=0
+[    5.744458] EXT4-fs (mmcblk0p9): Ignoring removed nomblk_io_submit option
+[    5.751801] EXT4-fs (mmcblk0p9): recovery complete
+[    5.751859] EXT4-fs (mmcblk0p9): mounted filesystem with ordered data mode. Opts: nomblk_io_submit,errors=remount-ro
+[    5.752048] fs_mgr: check_fs(): mount(/dev/block/platform/ff0f0000.rksdmmc/by-name/metadata,/metadata,ext4)=0
+[    5.754460] fs_mgr: Running /sbin/e2fsck on /dev/block/platform/ff0f0000.rksdmmc/by-name/metadata
+[    5.777547] e2fsck: e2fsck 1.42.9 (28-Dec-2013)
+[    5.777668] e2fsck: /dev/block/platform/ff0f0000.rksdmmc/by-name/metadata: clean, 11/1024 files, 1102/4096 blocks
+[    5.786881] EXT4-fs (mmcblk0p9): mounted filesystem with ordered data mode. Opts: noauto_da_alloc,discard
+[    5.787099] fs_mgr: __mount(source=/dev/block/platform/ff0f0000.rksdmmc/by-name/metadata,target=/metadata,type=ext4)=0
+[    5.787497] fs_mgr: Running /system/bin/fsck.f2fs -f /dev/block/platform/ff0f0000.rksdmmc/by-name/userdata
+[    5.847881] fsck.f2fs: Info: Force to fix corruption
+[    5.847969] fsck.f2fs: Info: sector size = 512
+[    5.848013] fsck.f2fs: Info: total sectors = 4194304 (in 512bytes)
+[    5.848054] fsck.f2fs:       Can't find a valid F2FS superblock at 0x0
+[    5.848093] fsck.f2fs:       Can't find a valid F2FS superblock at 0x1
+[    5.848142] fsck.f2fs: fsck.f2fs terminated by exit(255)
+[    5.848887] fs_mgr: __mount(source=/dev/block/platform/ff0f0000.rksdmmc/by-name/userdata,target=/data,type=f2fs)=-1
+[    5.849827] EXT4-fs (mmcblk0p11): Ignoring removed nomblk_io_submit option
+[    5.965113] EXT4-fs (mmcblk0p11): recovery complete
+[    5.966072] EXT4-fs (mmcblk0p11): mounted filesystem with ordered data mode. Opts: nomblk_io_submit,errors=remount-ro
+[    5.966278] fs_mgr: check_fs(): mount(/dev/block/platform/ff0f0000.rksdmmc/by-name/userdata,/data,ext4)=0
+[    5.969868] fs_mgr: Running /sbin/e2fsck on /dev/block/platform/ff0f0000.rksdmmc/by-name/userdata
+[    5.989719] e2fsck: e2fsck 1.42.9 (28-Dec-2013)
+[    5.989844] e2fsck: /dev/block/platform/ff0f0000.rksdmmc/by-name/userdata: clean, 4839/131072 files, 426041/524288 blocks
+[    6.000445] EXT4-fs (mmcblk0p11): mounted filesystem with ordered data mode. Opts: noauto_da_alloc,discard,errors=panic
+[    6.000646] fs_mgr: __mount(source=/dev/block/platform/ff0f0000.rksdmmc/by-name/userdata,target=/data,type=ext4)=0
+[    6.000703] fs_mgr: mount_with_alternatives(): Mounted /dev/block/platform/ff0f0000.rksdmmc/by-name/userdata on /data with fs_type=ext4 instead of f2fs
+[    6.015079] EXT4-fs (mmcblk0p14): recovery complete
+[    6.015963] EXT4-fs (mmcblk0p14): mounted filesystem with ordered data mode. Opts: noauto_da_alloc,discard
+[    6.016161] fs_mgr: __mount(source=/dev/block/platform/ff0f0000.rksdmmc/by-name/hiinfo,target=/hiinfo,type=ext4)=0
+[    6.105870] Adding 520908k swap on /dev/block/zram0.  Priority:-1 extents:1 across:520908k SS
+[    6.152201] SELinux:  Context 0 is not valid (left unmapped).
+[    6.221369] EXT4-fs (mmcblk0p11): Unrecognized mount option "background_gc=on" or missing value
+[    6.256760] bat_cap: oldcap_path no exist
+[    6.257056] binder: 159:159 transaction failed 29189, size 0-0
+[    6.258558] init: Warning!  Service pvrsrvctl needs a SELinux domain defined; please fix!
+[    6.260167] init: Warning!  Service displayd needs a SELinux domain defined; please fix!
+[    6.263162] SELinux:  Could not stat /sys/devices/system/cpu/cpufreq/interactive: No such file or directory.
+[    6.267824] init: property 'ro.serialno' doesn't exist while expanding '${ro.serialno}'
+[    6.267879] init: cannot expand '${ro.serialno}' while writing to '/sys/class/android_usb/android0/iSerial'
+[    6.268211] init: using deprecated syntax for specifying property 'ro.product.usbfactory', use ${name} instead
+[    6.281947] init: cannot find '/system/bin/debuggerd64', disabling 'debuggerd64'
+[    6.293025] init: Warning!  Service himedia_sh needs a SELinux domain defined; please fix!
+[    6.293691] init: Warning!  Service configserver needs a SELinux domain defined; please fix!
+[    6.294328] init: Warning!  Service drmservice needs a SELinux domain defined; please fix!
+[    6.295072] init: Warning!  Service genmac needs a SELinux domain defined; please fix!
+[    6.295513] init: cannot find '/system/bin/bplus_helper', disabling 'bplus_helper'
+[    6.298628] android_usb: already disabled
+[    6.512080] type=1400 audit(3.100:3): avc:  denied  { execute } for  pid=172 comm="install-recover" name="start_debian.sh" dev="mmcblk0p11" ino=65568 scontext=u:r:install_recovery:s0 tcontext=u:object_r:system_data_file:s0 tclass=file permissive=1
+[    6.512890] type=1400 audit(3.100:4): avc:  denied  { write } for  pid=183 comm="install-recover" name="debian_boot.log" dev="mmcblk0p11" ino=65567 scontext=u:r:install_recovery:s0 tcontext=u:object_r:system_data_file:s0 tclass=file permissive=1
+[    6.512937] type=1400 audit(3.100:5): avc:  denied  { open } for  pid=183 comm="install-recover" path="/data/local/debian_boot.log" dev="mmcblk0p11" ino=65567 scontext=u:r:install_recovery:s0 tcontext=u:object_r:system_data_file:s0 tclass=file permissive=1
+[    6.516725] type=1400 audit(3.110:6): avc:  denied  { ioctl } for  pid=183 comm="sh" path="/data/local/debian_boot.log" dev="mmcblk0p11" ino=65567 ioctlcmd=5401 scontext=u:r:install_recovery:s0 tcontext=u:object_r:system_data_file:s0 tclass=file permissive=1
+[    6.914719] logd.auditd: start
+[    7.023335] switch:en=0,lcdc_id=0,screen type=1,cur type=1
+[    7.312349] rk_fb_switch_screen: wait update_regs_wait timeout
+[    7.405513] switch:en=1,lcdc_id=0,screen type=1,cur type=1
+[    7.449525] PVR_K: sys.gpvr.version=KM L 0.17
+[    7.450036] rgx_dvfs_infotbl[0].clock=288,min_threshold=0,max_threshold=40,coef=100
+[    7.450053] rgx_dvfs_infotbl[1].clock=400,min_threshold=58,max_threshold=70,coef=95
+[    7.451190] rgx_dvfs_infotbl[2].clock=576,min_threshold=85,max_threshold=100,coef=90
+[    7.452055] rockchip-iodomain io-domains.33: rockchip iodomain parse grf supply failed
+[    7.452083] platform io-domains.33: Driver rockchip-iodomain requests probe deferral
+[    7.452440] rockchip-rt5631 rockchip-rt5631.29: ASoC: CODEC (null) not registered
+[    7.452473] rockchip_rt5631_audio_probe() register card failed:-517
+[    7.452489] platform rockchip-rt5631.29: Driver rockchip-rt5631 requests probe deferral
+[    7.452802] rockchip-rt3261 rockchip-rt3224.30: ASoC: CODEC (null) not registered
+[    7.452837] rockchip_rt3261_audio_probe() register card failed:-517
+[    7.452857] platform rockchip-rt3224.30: Driver rockchip-rt3261 requests probe deferral
+[    7.453203] rockchip-rk1000 rockchip-rk1000.28: ASoC: CODEC (null) not registered
+[    7.453236] rockchip_rk1000_audio_probe() register card failed:-517
+[    7.453254] platform rockchip-rk1000.28: Driver rockchip-rk1000 requests probe deferral
+[    7.479406] PVR_K: Compatibility checks: Ignoring fields: 'C' of HW BVNC.
+[    7.615168] type=1400 audit(4.220:7): avc: denied { write } for pid=170 comm="mediaserver" name="displayd" dev="tmpfs" ino=9247 scontext=u:r:mediaserver:s0 tcontext=u:object_r:socket_device:s0 tclass=sock_file permissive=1
+[    7.696137] rk_fb_switch_screen: wait update_regs_wait timeout
+[    7.696173] rk3368-lcdc lcdc0: lcdc0: dclk:27000000>>fps:52
+[    7.949224] rk3368-lcdc lcdc0: blank mode:0
+[    7.973802] error config ,ignore
+[    7.973826] type=1400 audit(4.590:8): avc: denied { write } for pid=165 comm="surfaceflinger" name="scale" dev="sysfs" ino=7427 scontext=u:r:surfaceflinger:s0 tcontext=u:object_r:sysfs:s0 tclass=file permissive=1
+[    8.296635] error config ,ignore
+[    8.318565] type=1400 audit(4.940:9): avc: denied { write } for pid=449 comm="BootAnimation" name="property_service" dev="tmpfs" ino=8219 scontext=u:r:bootanim:s0 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=1
+[    8.318883] type=1400 audit(4.940:10): avc: denied { connectto } for pid=449 comm="BootAnimation" path="/dev/socket/property_service" scontext=u:r:bootanim:s0 tcontext=u:r:init:s0 tclass=unix_stream_socket permissive=1
+[    8.319319] avc:  denied  { set } for property=sys.gpvr.version scontext=u:r:bootanim:s0 tcontext=u:object_r:system_prop:s0 tclass=property_service
+[    8.453813] iep dpi mode inactivity
+shell@rk3368_box:/ $ [   11.093945] warning: `system_server' uses 32-bit capabilities (legacy support in use)
+[   12.089392] type=1400 audit(8.770:11): avc: denied { open } for pid=459 comm="system_server" path="/data/data/com.himedia.bootManager/files/private_act.bin" dev="mmcblk0p11" ino=8303 scontext=u:r:system_server:s0 tcontext=u:object_r:app_data_file:s0 tclass=file permissive=1
+[   12.661450] type=1400 audit(9.350:12): avc: denied { execute } for pid=501 comm="mediaserver" name="sh" dev="mmcblk0p8" ino=16495 scontext=u:r:mediaserver:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+[   12.661882] type=1400 audit(9.350:13): avc: denied { read open } for pid=501 comm="mediaserver" path="/system/bin/sh" dev="mmcblk0p8" ino=16495 scontext=u:r:mediaserver:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+[   12.664687] type=1400 audit(9.350:14): avc: denied { execute_no_trans } for pid=501 comm="mediaserver" path="/system/bin/sh" dev="mmcblk0p8" ino=16495 scontext=u:r:mediaserver:s0 tcontext=u:object_r:shell_exec:s0 tclass=file permissive=1
+[   12.674012] type=1400 audit(9.360:15): avc: denied { execute_no_trans } for pid=501 comm="sh" path="/system/bin/toolbox" dev="mmcblk0p8" ino=16502 scontext=u:r:mediaserver:s0 tcontext=u:r:system_file:s0 tclass=file permissive=1
+[   12.793334] [otg id chg] last id -1 current id 67108864

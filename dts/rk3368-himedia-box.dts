@@ -415,7 +415,8 @@
 /*
  * CPU OPP tables from vendor DT (/dvfs/vd_arm/pd_core/clk_core_{l,b}).
  * Both clusters share rk808 DCDC_REG1 (vdd_arm), so allow upper bound
- * 1.35 V in each opp-microvolt tuple so regulator aggregation succeeds.
+ * 1.30 V in each opp-microvolt tuple so regulator aggregation succeeds.
+ * Capped at 1416 MHz on cluster_b (1488/1512 MHz reset under 8-core stress).
  */
 / {
 	cluster_l_opp: opp-table-l {
@@ -424,31 +425,31 @@
 
 		opp-312000000 {
 			opp-hz = /bits/ 64 <312000000>;
-			opp-microvolt = <950000 950000 1350000>;
+			opp-microvolt = <950000 950000 1300000>;
 		};
 		opp-408000000 {
 			opp-hz = /bits/ 64 <408000000>;
-			opp-microvolt = <950000 950000 1350000>;
+			opp-microvolt = <950000 950000 1300000>;
 		};
 		opp-600000000 {
 			opp-hz = /bits/ 64 <600000000>;
-			opp-microvolt = <950000 950000 1350000>;
+			opp-microvolt = <950000 950000 1300000>;
 		};
 		opp-696000000 {
 			opp-hz = /bits/ 64 <696000000>;
-			opp-microvolt = <975000 975000 1350000>;
+			opp-microvolt = <975000 975000 1300000>;
 		};
 		opp-816000000 {
 			opp-hz = /bits/ 64 <816000000>;
-			opp-microvolt = <1050000 1050000 1350000>;
+			opp-microvolt = <1050000 1050000 1300000>;
 		};
 		opp-1008000000 {
 			opp-hz = /bits/ 64 <1008000000>;
-			opp-microvolt = <1100000 1100000 1350000>;
+			opp-microvolt = <1100000 1100000 1300000>;
 		};
 		opp-1200000000 {
 			opp-hz = /bits/ 64 <1200000000>;
-			opp-microvolt = <1250000 1250000 1350000>;
+			opp-microvolt = <1250000 1250000 1300000>;
 		};
 	};
 
@@ -458,43 +459,35 @@
 
 		opp-312000000 {
 			opp-hz = /bits/ 64 <312000000>;
-			opp-microvolt = <950000 950000 1350000>;
+			opp-microvolt = <950000 950000 1300000>;
 		};
 		opp-408000000 {
 			opp-hz = /bits/ 64 <408000000>;
-			opp-microvolt = <950000 950000 1350000>;
+			opp-microvolt = <950000 950000 1300000>;
 		};
 		opp-600000000 {
 			opp-hz = /bits/ 64 <600000000>;
-			opp-microvolt = <975000 975000 1350000>;
+			opp-microvolt = <975000 975000 1300000>;
 		};
 		opp-696000000 {
 			opp-hz = /bits/ 64 <696000000>;
-			opp-microvolt = <975000 975000 1350000>;
+			opp-microvolt = <975000 975000 1300000>;
 		};
 		opp-816000000 {
 			opp-hz = /bits/ 64 <816000000>;
-			opp-microvolt = <1000000 1000000 1350000>;
+			opp-microvolt = <1000000 1000000 1300000>;
 		};
 		opp-1008000000 {
 			opp-hz = /bits/ 64 <1008000000>;
-			opp-microvolt = <1100000 1100000 1350000>;
+			opp-microvolt = <1100000 1100000 1300000>;
 		};
 		opp-1200000000 {
 			opp-hz = /bits/ 64 <1200000000>;
-			opp-microvolt = <1175000 1175000 1350000>;
+			opp-microvolt = <1175000 1175000 1300000>;
 		};
 		opp-1416000000 {
 			opp-hz = /bits/ 64 <1416000000>;
-			opp-microvolt = <1300000 1300000 1350000>;
-		};
-		opp-1488000000 {
-			opp-hz = /bits/ 64 <1488000000>;
-			opp-microvolt = <1325000 1325000 1350000>;
-		};
-		opp-1512000000 {
-			opp-hz = /bits/ 64 <1512000000>;
-			opp-microvolt = <1350000 1350000 1350000>;
+			opp-microvolt = <1300000 1300000 1300000>;
 		};
 	};
 };

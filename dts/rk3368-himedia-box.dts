@@ -14,6 +14,7 @@
 
 	aliases {
 		ethernet0 = &gmac;
+		lcdc = &lcdc0;
 		mmc0 = &emmc;
 		mmc1 = &sdmmc;
 		serial1 = &uart1;
@@ -21,6 +22,31 @@
 
 	chosen {
 		stdout-path = "serial1:115200n8";
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		/* Hand off 1280x720 HDMI framebuffer initialized by stock U-Boot */
+		framebuffer@3dc00000 {
+			compatible = "simple-framebuffer";
+			reg = <0x0 0x3dc00000 0x0 0x00384000>;
+			width = <1280>;
+			height = <720>;
+			stride = <(1280 * 4)>;
+			format = "a8r8g8b8";
+			memory-region = <&uboot_fb>;
+		};
+	};
+
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		uboot_fb: framebuffer@3dc00000 {
+			reg = <0x0 0x3dc00000 0x0 0x01000000>;
+			no-map;
+		};
 	};
 
 	memory@0 {
@@ -109,6 +135,53 @@
 		offset = <0x0>;
 		value = <0xfdb9>;
 		priority = <200>;
+	};
+
+	/* Minimal placeholder nodes read by stock 2014.10 U-Boot to initialize HDMI */
+	fb: fb {
+		compatible = "rockchip,rk-fb";
+		rockchip,disp-mode = <0>;
+		rockchip,disp-policy = <2>;
+		rockchip,uboot-logo-on = <1>;
+	};
+
+	lcdc0: lcdc@ff930000 {
+		compatible = "rockchip,rk3368-lcdc";
+		reg = <0x0 0xff930000 0x0 0x10000>;
+		rockchip,prop = <1>;
+		status = "okay";
+	};
+
+	hdmi_uboot: hdmi@ff980000 {
+		compatible = "rockchip,rk3368-hdmi";
+		reg = <0x0 0xff980000 0x0 0x20000>;
+		status = "okay";
+	};
+
+	display-timings {
+		native-mode = <&timing1>;
+
+		timing1: timing1 {
+			screen-type = <1>;
+			out-face = <0>;
+			color-mode = <1>;
+			clock-frequency = <74250000>;
+			hactive = <1280>;
+			vactive = <720>;
+			hback-porch = <220>;
+			hfront-porch = <110>;
+			vback-porch = <20>;
+			vfront-porch = <5>;
+			hsync-len = <40>;
+			vsync-len = <5>;
+			hsync-active = <1>;
+			vsync-active = <1>;
+			de-active = <0>;
+			pixelclk-active = <0>;
+			swap-rb = <0>;
+			swap-rg = <0>;
+			swap-gb = <0>;
+		};
 	};
 };
 

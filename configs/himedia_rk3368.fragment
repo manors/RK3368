@@ -47,15 +47,24 @@ CONFIG_LOCALVERSION="-himedia-rk3368"
 # CONFIG_ARCH_ZYNQMP is not set
 CONFIG_ARCH_ROCKCHIP=y
 
-# Headless box: drop heavy unneeded subsystems
+# Headless/console box: drop heavy unneeded subsystems
 # CONFIG_ACPI is not set
 # CONFIG_PCI is not set
-# CONFIG_DRM is not set
 # CONFIG_SOUND is not set
 # CONFIG_INFINIBAND is not set
 # CONFIG_VIRTUALIZATION is not set
 # CONFIG_HIBERNATION is not set
 # CONFIG_DEBUG_INFO is not set
+
+# Simple HDMI console framebuffer handed off from U-Boot (0x3dc00000)
+CONFIG_DRM=y
+CONFIG_DRM_SIMPLEDRM=y
+CONFIG_DRM_FBDEV_EMULATION=y
+CONFIG_FB=y
+CONFIG_FRAMEBUFFER_CONSOLE=y
+CONFIG_FONT_8x16=y
+# Allow userspace vop-fb-init to expand U-Boot WIN0 to full-screen ARGB8888
+# CONFIG_STRICT_DEVMEM is not set
 
 # Infrared receiver (GPIO3_PD6 via gpio-ir-receiver)
 CONFIG_RC_CORE=y
@@ -103,7 +112,7 @@ CONFIG_SWAP=y
 
 # Built-in cmdline override (stock 2014.10 U-Boot passes legacy rk29xxnand mtdparts & init=/init)
 CONFIG_CMDLINE_FORCE=y
-CONFIG_CMDLINE="earlycon=uart8250,mmio32,0xff190000 console=ttyS1,115200n8 clk_ignore_unused pd_ignore_unused blkdevparts=mmcblk0:4M@8M(uboot),4M@12M(trust),4M@16M(misc),32M@20M(boot),32M@52M(recovery),-(rootfs) root=/dev/mmcblk0p6 rootfstype=ext4 rootwait rw init=/sbin/init"
+CONFIG_CMDLINE="earlycon=uart8250,mmio32,0xff190000 console=tty0 console=ttyS1,115200n8 clk_ignore_unused pd_ignore_unused blkdevparts=mmcblk0:4M@8M(uboot),4M@12M(trust),4M@16M(misc),32M@20M(boot),4M@52M(baseparamer),28M@56M(recovery),-(rootfs) root=/dev/mmcblk0p7 rootfstype=ext4 rootwait rw init=/sbin/init"
 
 # Modern userspace (Debian 12/13, systemd)
 CONFIG_DEVTMPFS=y

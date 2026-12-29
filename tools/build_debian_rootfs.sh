@@ -143,6 +143,56 @@ if [[ -f "$WORKDIR/usr/sbin/zramswap" ]]; then
   sed -i 's|.*modprobe -r zram.*|    [ -d /sys/module/zram ] \&\& modprobe -r zram || true|' "$WORKDIR/usr/sbin/zramswap"
 fi
 
+# Install native C vop-fb-init helper (expands U-Boot WIN0 to full-screen ARGB8888 for simpledrm)
+if [[ -f "${REPO_ROOT}/tools/vop_fb_init.c" ]] && command -v aarch64-linux-gnu-gcc >/dev/null; then
+  echo "[fb] Cross-compiling and installing vop-fb-init"
+  aarch64-linux-gnu-gcc -O2 -Wall -Wextra -o "$WORKDIR/usr/local/sbin/vop-fb-init" "${REPO_ROOT}/tools/vop_fb_init.c"
+  aarch64-linux-gnu-strip "$WORKDIR/usr/local/sbin/vop-fb-init" 2>/dev/null || true
+  chmod 755 "$WORKDIR/usr/local/sbin/vop-fb-init"
+  cat > "$WORKDIR/etc/systemd/system/vop-fb-init.service" <<'EOF'
+[Unit]
+Description=Expand RK3368 VOP WIN0 to full-screen ARGB8888 for simpledrm
+DefaultDependencies=no
+After=local-fs.target
+Before=getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/vop-fb-init
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  ln -sf /etc/systemd/system/vop-fb-init.service "$WORKDIR/etc/systemd/system/multi-user.target.wants/vop-fb-init.service"
+fi
+
+# Ensure built-in rtl8xxxu binds cleanly after rootfs firmware is mounted
+cat > "$WORKDIR/usr/local/sbin/rtl8xxxu-rebind.sh" <<'EOF'
+#!/bin/sh
+for d in /sys/bus/usb/devices/*:*; do
+    [ -e "$d/modalias" ] || continue
+    grep -q "v0BDAp0179" "$d/modalias" || continue
+    [ -e "$d/driver" ] || basename "$d" > /sys/bus/usb/drivers/rtl8xxxu/bind 2>/dev/null || true
+done
+EOF
+chmod 755 "$WORKDIR/usr/local/sbin/rtl8xxxu-rebind.sh"
+cat > "$WORKDIR/etc/systemd/system/rtl8xxxu-rebind.service" <<'EOF'
+[Unit]
+Description=Bind rtl8xxxu USB Wi-Fi after rootfs firmware is available
+DefaultDependencies=no
+After=local-fs.target
+Before=sysinit.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/rtl8xxxu-rebind.sh
+
+[Install]
+WantedBy=sysinit.target
+EOF
+ln -sf /etc/systemd/system/rtl8xxxu-rebind.service "$WORKDIR/etc/systemd/system/sysinit.target.wants/rtl8xxxu-rebind.service"
+
 # Install native C io-net-led daemon (eMMC + network activity on bi-color LED)
 if [[ -f "${REPO_ROOT}/tools/io_net_led.c" ]] && command -v aarch64-linux-gnu-gcc >/dev/null; then
   echo "[led] Cross-compiling and installing io-net-led daemon"

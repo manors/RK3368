@@ -157,13 +157,16 @@ $BB head -c $(wc -c < /data/local/tmp/boot_6.12_trixie.img) /dev/block/mmcblk0p4
 
 - **内核**：`Linux 6.12.123-himedia-rk3368-dirty #6 SMP PREEMPT aarch64`（**零内核源码补丁**），持久化刷入 `boot`（`mmcblk0p4`，SHA256 回读一致）；`recovery`（`mmcblk0p5`）保留测试内核作为救援；U-Boot 保持 `bootdelay=1`。
 - **系统**：**Debian `13.8` (`trixie`) arm64**，`systemd` 启动至 `rk3368 login:` 全程（含前次关机）约 **19.9s**，**`systemctl --failed` 为 0 项**。
-- **最终 eMMC 分区布局（`blkdevparts`，`0..84M` 未动）**：
-  - `mmcblk0p1` `4M@8M(uboot)` — `bootdelay=1`
-  - `mmcblk0p2` `4M@12M(trust)` — ATF/BL3-1
-  - `mmcblk0p3` `4M@16M(misc)` — 启动标志
-  - `mmcblk0p4` `32M@20M(boot)` — 持久化 Linux 6.12.123 + `init=/sbin/init`
-  - `mmcblk0p5` `32M@52M(recovery)` — 救援 Linux 6.12.123
-  - `mmcblk0p6` `-(rootfs)`（`84M..end`）— ext4 `LABEL=rootfs`，已在线 `resize2fs` 扩容至 **`7.1G` 总容量 / `342M` 已用 / `6.7G` 可用（5%）**
+- **最终 eMMC 8 分区布局（`PARM` + `blkdevparts`，`0..104M` 4M 对齐，底层引导 → 静态配置/资源 → 双等大内核 → 系统数据）**：
+  - `mmcblk0p1` `4M@8M(uboot)` — `bootdelay=1` + HDMI HPD 跳过 + PLL 超时放宽（原位不动）
+  - `mmcblk0p2` `4M@12M(trust)` — ATF/BL3-1（原位不动）
+  - `mmcblk0p3` `4M@16M(misc)` — 启动标志（原位不动）
+  - `mmcblk0p4` `4M@20M(baseparamer)` — 48B 原始显示预设（`1920x1080@60` + `720x576i@50`）
+  - `mmcblk0p5` `16M@24M(logo)` — 独立裸 BMP 开机 Logo（U-Boot `0x21851c` 直接读前 `8 MiB`，`1080p` BMP 占 `7.91 MiB`）
+  - `mmcblk0p6` `32M@40M(boot)` — 持久化 Linux 6.12.123（剥离 Logo 后 **`23.06 MiB`**，余量 ~`9 MiB`）
+  - `mmcblk0p7` `32M@72M(recovery)` — 救援 Linux 6.12.123（与 `boot` 等大，**`23.06 MiB`**）
+  - `mmcblk0p8` `-(rootfs)`（`104M..end`）— ext4 `LABEL=rootfs`（`7.0G` 总容量 / `5.9G` 可用）
+- **冷启动 HDMI 自愈（`vop_fb_init.c`）**：冷启动时 U-Boot 可能在时钟/端接就绪前上电 DW-HDMI PHY，导致 `HDMI_PHY_STAT0` (`0xff98c010`) 为 `0x03`（`RX_SENSE0..3=0`）。`vop-fb-init` 在检测到 `HPD=1` 且 `RX_SENSE` 未全高时翻转 `HDMI_PHY_CONF0` (`0x10 -> 50ms -> 0x2e`)，50 ms 内拉回 `0xf3` 点亮 `1920x1080@60`。
 - **硬件与服务验收**：
   - **CPU**：8 核在线（PSCI v1.0），**`reboot` 命令**经 `syscon-reboot`（CRU `0xff760280 = 0xfdb9`）硬复位正常。
   - **内存与 Swap**：`979 MiB` 总内存 / **`842 MiB` 可用** + **`489.9 MiB` `zram0`（`lzo-rle`）**。

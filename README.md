@@ -20,6 +20,7 @@
 - **启动链**：原厂 2014.10 U-Boot 补丁至 `bootdelay=1`（可串口中断进入 `rkboot #`），`recovery` 分区保留救援内核，全程 `systemd --failed` 为 `0` 项
 - **红外与指示灯**：`gpio-ir-receiver`（`GPIO3_PD6`，NEC 协议已 udev 持久化）实测通过；三脚双色电源灯（`GPIO3_PD5`）由轻量 C 守护进程 `io-net-led` 驱动（空闲蓝灯，eMMC/网络活动按 `512 B / 50 ms` 门限闪烁红灯）
 - **网络对时**：已启用 `systemd-timesyncd`（`ntp.aliyun.com` / `ntp.tencent.com` / `pool.ntp.org`），解决无 RTC 电池导致的 `apt` 证书错误
+- **HDMI 控制台显示（零内核源码补丁）**：通过在主线 DTS 中补齐原厂 U-Boot 识别的最小占位节点（`/fb`、`lcdc0`、`hdmi@ff980000`、`display-timings/timing1`）点亮 HDMI（`1280×720@60`），配合 `simpledrm` + `vop_fb_init.c` 将 U-Boot 遗留的 `200×50 RGB565` 小框扩展为全屏 `1280×720 ARGB8888`（`160×45` 彩色控制台，`tty0` + `ttyS1` 双输出）
 
 ---
 
@@ -40,6 +41,7 @@
 │   ├── build_debian_rootfs.sh    # 构建 Debian 13 (trixie) arm64 rootfs 及可选 ext4 镜像
 │   ├── build_kernel.sh           # 一键拉取/编译 Linux 6.12 LTS、DTB 并打包 boot.img
 │   ├── io_net_led.c              # 轻量原生 C 双色 LED 活动指示守护进程（eMMC + 网络 TX/RX）
+│   ├── vop_fb_init.c             # 轻量原生 C VOP WIN0 扩屏工具（simpledrm 全屏 1280×720 ARGB8888）
 │   ├── pack_rk_boot.py           # Rockchip 2014.10 兼容 boot.img 打包器（16K 页 + RSCE + 空 cpio）
 │   ├── patch_uboot_bootdelay.py  # U-Boot bootdelay 补丁工具（含 CRC32/SHA1 重算）
 │   └── uboot_boot_recovery.py    # 串口重启并中断 U-Boot 进入 rkboot # / 启动 recovery 的辅助脚本
@@ -58,6 +60,7 @@
 | `patch_uboot_bootdelay.py` | 修补原厂 `uboot.img` 中 4 份 `LOADER  ` 副本的 `bootdelay`、`board_late_init` 覆盖与 `autoboot_command`，自动重算 CRC32 和 SHA1 | `python3 tools/patch_uboot_bootdelay.py --in backup/partitions/uboot.img.gz --out backup/uboot_bootdelay1.img --delay 1` |
 | `build_busybox_static.sh` | 交叉编译静态 `aarch64` `busybox`（含 `dd`/`sha256sum`/`head`/`tar`/`gzip`/`nc` 等），供纯净原厂 Android `su` 下使用 | `bash tools/build_busybox_static.sh` |
 | `io_net_led.c` | 原生 C 双色 LED 活动指示守护进程（`10 KB`、`~428K` 内存），监听 eMMC 与非 `lo` 网卡流量（门限 `512 B / 50 ms`） | `aarch64-linux-gnu-gcc -O2 -o io-net-led tools/io_net_led.c` |
+| `vop_fb_init.c` | 原生 C 工具（`10 KB`），读取 VOP 有效时序寄存器并将 U-Boot `WIN0` 扩为全屏 `ARGB8888` 供 `simpledrm` 接管 | `aarch64-linux-gnu-gcc -O2 -o vop-fb-init tools/vop_fb_init.c` |
 | `build_debian_rootfs.sh` | 基于 `debootstrap` + `qemu-aarch64-static` 构建 Debian 13 (`trixie`) arm64 rootfs，支持代理环境变量、`AUTH_KEYS` 与可选 `EXT4_OUT` | `sudo -E NO_CHECK_GPG=1 AUTH_KEYS=~/.ssh/authorized_keys EXT4_OUT=./backup/trixie_rootfs.img bash tools/build_debian_rootfs.sh` |
 | `uboot_boot_recovery.py` | 向串口发送重启并连续发送 `Ctrl+C` 捕获 `rkboot #`，随后执行指定命令（如 `bootrk recovery`） | `python3 tools/uboot_boot_recovery.py --port /dev/ttyUSB0 --cmd "bootrk recovery"` |
 

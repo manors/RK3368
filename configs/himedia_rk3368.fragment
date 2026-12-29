@@ -1,0 +1,111 @@
+# HiMedia RK3368 Box lean config fragment over arm64 defconfig
+CONFIG_LOCALVERSION="-himedia-rk3368"
+
+# Disable non-Rockchip SoC families to shrink Image (< 32 MiB) and speed builds
+# CONFIG_ARCH_ACTIONS is not set
+# CONFIG_ARCH_AIROHA is not set
+# CONFIG_ARCH_SUNXI is not set
+# CONFIG_ARCH_ALPINE is not set
+# CONFIG_ARCH_APPLE is not set
+# CONFIG_ARCH_BCM is not set
+# CONFIG_ARCH_BCM2835 is not set
+# CONFIG_ARCH_BCM_IPROC is not set
+# CONFIG_ARCH_BCMBCA is not set
+# CONFIG_ARCH_BRCMSTB is not set
+# CONFIG_ARCH_BERLIN is not set
+# CONFIG_ARCH_EXYNOS is not set
+# CONFIG_ARCH_SPARX5 is not set
+# CONFIG_ARCH_K3 is not set
+# CONFIG_ARCH_LG1K is not set
+# CONFIG_ARCH_HISI is not set
+# CONFIG_ARCH_KEEMBAY is not set
+# CONFIG_ARCH_MEDIATEK is not set
+# CONFIG_ARCH_MESON is not set
+# CONFIG_ARCH_MVEBU is not set
+# CONFIG_ARCH_NXP is not set
+# CONFIG_ARCH_LAYERSCAPE is not set
+# CONFIG_ARCH_MXC is not set
+# CONFIG_ARCH_S32 is not set
+# CONFIG_ARCH_MA35 is not set
+# CONFIG_ARCH_NPCM is not set
+# CONFIG_ARCH_QCOM is not set
+# CONFIG_ARCH_REALTEK is not set
+# CONFIG_ARCH_RENESAS is not set
+# CONFIG_ARCH_SEATTLE is not set
+# CONFIG_ARCH_INTEL_SOCFPGA is not set
+# CONFIG_ARCH_STM32 is not set
+# CONFIG_ARCH_SYNQUACER is not set
+# CONFIG_ARCH_TEGRA is not set
+# CONFIG_ARCH_TESLA_FSD is not set
+# CONFIG_ARCH_SPRD is not set
+# CONFIG_ARCH_THUNDER is not set
+# CONFIG_ARCH_THUNDER2 is not set
+# CONFIG_ARCH_UNIPHIER is not set
+# CONFIG_ARCH_VEXPRESS is not set
+# CONFIG_ARCH_VISCONTI is not set
+# CONFIG_ARCH_XGENE is not set
+# CONFIG_ARCH_ZYNQMP is not set
+CONFIG_ARCH_ROCKCHIP=y
+
+# Headless box: drop heavy unneeded subsystems
+# CONFIG_ACPI is not set
+# CONFIG_PCI is not set
+# CONFIG_DRM is not set
+# CONFIG_SOUND is not set
+# CONFIG_MEDIA_SUPPORT is not set
+# CONFIG_INFINIBAND is not set
+# CONFIG_VIRTUALIZATION is not set
+# CONFIG_HIBERNATION is not set
+# CONFIG_DEBUG_INFO is not set
+
+# Ensure early console & serial1 are built-in
+CONFIG_SERIAL_EARLYCON=y
+CONFIG_SERIAL_8250_DW=y
+
+# Ensure PMIC & RTC are built-in
+CONFIG_MFD_RK8XX=y
+CONFIG_MFD_RK8XX_I2C=y
+CONFIG_REGULATOR_RK808=y
+CONFIG_RTC_DRV_HYM8563=y
+
+# Ensure GMAC RMII & IC+ IP101G PHY are built-in
+CONFIG_STMMAC_ETH=y
+CONFIG_STMMAC_PLATFORM=y
+CONFIG_DWMAC_ROCKCHIP=y
+CONFIG_ICPLUS_PHY=y
+
+# Ensure USB EHCI & RTL8188EU (0bda:0179) Wi-Fi are built-in
+CONFIG_USB=y
+CONFIG_USB_EHCI_HCD=y
+CONFIG_USB_EHCI_HCD_PLATFORM=y
+CONFIG_RFKILL=y
+CONFIG_WIRELESS=y
+CONFIG_CFG80211=y
+CONFIG_MAC80211=y
+CONFIG_WLAN=y
+CONFIG_WLAN_VENDOR_REALTEK=y
+CONFIG_RTL8XXXU=y
+CONFIG_RTL8XXXU_UNTESTED=y
+
+# Storage & memory
+CONFIG_MMC_DW=y
+CONFIG_MMC_DW_ROCKCHIP=y
+CONFIG_PARTITION_ADVANCED=y
+CONFIG_CMDLINE_PARTITION=y
+CONFIG_EXT4_FS=y
+CONFIG_ZRAM=y
+CONFIG_SWAP=y
+
+# Built-in cmdline override (stock 2014.10 U-Boot passes legacy rk29xxnand mtdparts & init=/init)
+CONFIG_CMDLINE_FORCE=y
+CONFIG_CMDLINE="earlycon=uart8250,mmio32,0xff190000 console=ttyS1,115200n8 clk_ignore_unused pd_ignore_unused blkdevparts=mmcblk0:4M@8M(uboot),4M@12M(trust),4M@16M(misc),32M@20M(boot),32M@52M(recovery),-(rootfs) root=/dev/mmcblk0p6 rootfstype=ext4 rootwait rw init=/sbin/init"
+
+# Modern userspace (Debian 12/13, systemd)
+CONFIG_DEVTMPFS=y
+CONFIG_DEVTMPFS_MOUNT=y
+CONFIG_CGROUPS=y
+CONFIG_MEMCG=y
+CONFIG_CGROUP_BPF=y
+CONFIG_BPF_SYSCALL=y
+CONFIG_SECCOMP=y
+CONFIG_NAMESPACES=y

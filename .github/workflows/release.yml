@@ -1,0 +1,122 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  KERNEL_BRANCH: linux-6.12.y
+  KERNEL_REPO: https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git
+  KERNEL_DIR: /tmp/rk3368-linux
+  CROSS_COMPILE: aarch64-linux-gnu-
+
+jobs:
+  build-kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison cpio device-tree-compiler flex \
+            gcc-aarch64-linux-gnu libc6-dev-arm64-cross kmod libelf-dev libssl-dev \
+            make python3 rsync xz-utils zstd
+
+      - name: Build mainline Linux 6.12 LTS kernel, DTB, and modules
+        run: |
+          mkdir -p dist /tmp/rk3368-mods
+          OUT="${GITHUB_WORKSPACE}/dist/boot_6.12_rk3368_720p.img" bash tools/build_kernel.sh
+          cp "${KERNEL_DIR}/arch/arm64/boot/dts/rockchip/rk3368-himedia-box.dtb" dist/
+          make -C "${KERNEL_DIR}" -j"$(nproc)" ARCH=arm64 CROSS_COMPILE="${CROSS_COMPILE}" modules
+          make -C "${KERNEL_DIR}" ARCH=arm64 CROSS_COMPILE="${CROSS_COMPILE}" \
+            INSTALL_MOD_PATH=/tmp/rk3368-mods INSTALL_MOD_STRIP=1 modules_install
+          tar -czf dist/modules_6.12_rk3368.tar.gz -C /tmp/rk3368-mods lib/modules
+
+      - name: Cross-compile userspace helpers
+        run: |
+          ${CROSS_COMPILE}gcc -O2 -Wall -Wextra -o dist/io-net-led tools/io_net_led.c
+          ${CROSS_COMPILE}gcc -O2 -Wall -Wextra -o dist/vop-fb-init tools/vop_fb_init.c
+
+      - name: Verify boot image fits 32 MiB partition
+        run: |
+          SIZE=$(stat -c%s dist/boot_6.12_rk3368_720p.img)
+          MAX=$((32 * 1024 * 1024))
+          echo "boot_6.12_rk3368_720p.img size: ${SIZE} / ${MAX} bytes"
+          test "${SIZE}" -lt "${MAX}"
+          ls -lh dist/
+
+      - name: Upload kernel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-artifacts
+          path: dist/*
+
+  build-rootfs:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install rootfs build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            debootstrap qemu-user-static binfmt-support e2fsprogs tar zstd \
+            gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+
+      - name: Build Debian 13 (trixie) arm64 rootfs
+        run: |
+          mkdir -p dist-rootfs
+          sudo -E \
+            NO_CHECK_GPG=1 \
+            OUT="${GITHUB_WORKSPACE}/dist-rootfs/debian-trixie-arm64.tar.zst" \
+            EXT4_OUT="${GITHUB_WORKSPACE}/dist-rootfs/trixie_rootfs.img" \
+            bash tools/build_debian_rootfs.sh
+          sudo chown -R "$(id -u):$(id -g)" dist-rootfs
+          zstd -T0 --rm dist-rootfs/trixie_rootfs.img -o dist-rootfs/trixie_rootfs.img.zst
+          ls -lh dist-rootfs/
+
+      - name: Upload rootfs artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: rootfs-artifacts
+          path: dist-rootfs/*
+
+  release:
+    needs: [build-kernel, build-rootfs]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download kernel artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: kernel-artifacts
+          path: release-dist
+
+      - name: Download rootfs artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: rootfs-artifacts
+          path: release-dist
+
+      - name: Generate unified SHA256SUMS
+        run: |
+          cd release-dist
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+          ls -lh
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-dist/*

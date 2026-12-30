@@ -44,6 +44,9 @@ fi
 
 echo "[2/4] Syncing device tree -> ${KERNEL_DIR}/arch/arm64/boot/dts/rockchip/rk3368-himedia-box.dts"
 cp "$DTS_SRC" "${KERNEL_DIR}/arch/arm64/boot/dts/rockchip/rk3368-himedia-box.dts"
+DTS_MAKE="${KERNEL_DIR}/arch/arm64/boot/dts/rockchip/Makefile"
+grep -q "rk3368-himedia-box.dtb" "$DTS_MAKE" || \
+  echo 'dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3368-himedia-box.dtb' >> "$DTS_MAKE"
 
 if [[ "${DTB_ONLY:-0}" == "1" ]]; then
   echo "[3/4] Rebuilding DTB only (DTB_ONLY=1)"

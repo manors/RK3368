@@ -139,8 +139,8 @@ EOF
 
 # Guard modprobe calls in /usr/sbin/zramswap because zram is built-in (=y)
 if [[ -f "$WORKDIR/usr/sbin/zramswap" ]]; then
-  sed -i 's|modprobe zram || elog|test -b "${SWAP_DEV}" || modprobe zram || elog|' "$WORKDIR/usr/sbin/zramswap"
-  sed -i 's|.*modprobe -r zram.*|    [ -d /sys/module/zram ] \&\& modprobe -r zram || true|' "$WORKDIR/usr/sbin/zramswap"
+  sed -i 's#modprobe zram || elog#test -b "${SWAP_DEV}" || modprobe zram || elog#' "$WORKDIR/usr/sbin/zramswap"
+  sed -i 's#.*modprobe -r zram.*#    [ -d /sys/module/zram ] \&\& modprobe -r zram || true#' "$WORKDIR/usr/sbin/zramswap"
 fi
 
 # Install native C vop-fb-init helper (expands U-Boot WIN0 to full-screen ARGB8888 for simpledrm)

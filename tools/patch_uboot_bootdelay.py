@@ -71,6 +71,18 @@ def patch_copy(copy: bytearray, new_delay: str) -> bytearray:
     new_ab = 0x52800014 | (int(new_delay) << 5)
     struct.pack_into("<I", copy, autoboot_off, new_ab)
 
+    # Require Ctrl+C (0x03) to abort autoboot instead of any byte, so floating
+    # UART1 RX noise when the TTL adapter is unplugged never stops at rkboot #:
+    # (w19 is already 1 from `mov w19, w0` at 0x2110fc when tstc() != 0)
+    #   211108: 52800033  mov w19, #0x1   ->  71000c1f  cmp w0, #0x03
+    #   21110c: 52800014  mov w20, #0x0   ->  540001a0  b.eq 0x211140
+    #   211110: 14000008  b 0x211130      ->  52800013  mov w19, #0x0
+    ctrlc_off = PAYLOAD_OFF + (0x211108 - 0x200000)
+    old_ctrlc = struct.unpack_from("<III", copy, ctrlc_off)
+    if old_ctrlc != (0x52800033, 0x52800014, 0x14000008):
+        raise ValueError(f"Unexpected insns at {ctrlc_off:#x}: {[hex(x) for x in old_ctrlc]}")
+    struct.pack_into("<III", copy, ctrlc_off, 0x71000C1F, 0x540001A0, 0x52800013)
+
     # Skip single-shot zero-delay HDMI HPD check so cold boots do not
     # prematurely fall back to CVBS before the monitor asserts HPD:
     #   221ad0: 37080100  tbnz w0, #1, 0x221af0  ->  14000008  b 0x221af0

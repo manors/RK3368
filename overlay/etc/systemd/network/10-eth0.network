@@ -1,0 +1,5 @@
+[Match]
+Name=end* eth*
+
+[Network]
+DHCP=yes

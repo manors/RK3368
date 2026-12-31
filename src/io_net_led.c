@@ -5,7 +5,7 @@
  * while leaving it blue when idle.
  *
  * Build (cross):
- *   aarch64-linux-gnu-gcc -O2 -Wall -Wextra -o io-net-led tools/io_net_led.c
+ *   aarch64-linux-gnu-gcc -O2 -Wall -Wextra -o io-net-led src/io_net_led.c
  */
 #include <dirent.h>
 #include <fcntl.h>

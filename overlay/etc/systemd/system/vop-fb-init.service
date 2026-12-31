@@ -1,0 +1,13 @@
+[Unit]
+Description=Expand RK3368 VOP WIN0 to full-screen ARGB8888 for simpledrm
+DefaultDependencies=no
+After=local-fs.target
+Before=getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/vop-fb-init
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

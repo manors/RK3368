@@ -18,7 +18,7 @@
  * and E drains to E_LOW, full boost is restored.
  *
  * Build (cross):
- *   aarch64-linux-gnu-gcc -O2 -Wall -Wextra -o thermal-budget tools/thermal_budget.c
+ *   aarch64-linux-gnu-gcc -O2 -Wall -Wextra -o thermal-budget src/thermal_budget.c
  */
 #include <dirent.h>
 #include <fcntl.h>

@@ -1,0 +1,12 @@
+[Unit]
+Description=Bi-color LED activity indicator (eMMC + Network TX/RX)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/io-net-led
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -94,7 +94,19 @@ env -i \
   ${no_proxy:+no_proxy="$no_proxy" NO_PROXY="$no_proxy"} \
   chroot "$WORKDIR" /debootstrap/debootstrap --second-stage
 
-echo "[4/6] Writing apt sources, hostname, fstab, network, and zram config"
+echo "[4/6] Applying rootfs overlay, apt sources, hostname, and building native helpers"
+OVERLAY_DIR="${REPO_ROOT}/overlay"
+SRC_DIR="${REPO_ROOT}/src"
+
+if [[ -d "$OVERLAY_DIR" ]]; then
+  cp -a "$OVERLAY_DIR"/. "$WORKDIR"/
+fi
+
+# Ensure permissions required by systemd-networkd and executable helper scripts
+chmod 644 "$WORKDIR/etc/systemd/network/"*.network 2>/dev/null || true
+chmod 755 "$WORKDIR/usr/local/sbin/rtl8xxxu-rebind.sh" 2>/dev/null || true
+
+# Dynamic files (depend on MIRROR / SUITE / HOSTNAME_STR)
 cat > "$WORKDIR/etc/apt/sources.list" <<EOF
 deb $MIRROR $SUITE main non-free-firmware
 deb $MIRROR $SUITE-updates main non-free-firmware
@@ -107,182 +119,37 @@ cat > "$WORKDIR/etc/hosts" <<EOF
 ::1       localhost ip6-localhost ip6-loopback
 EOF
 
-cat > "$WORKDIR/etc/fstab" <<EOF
-LABEL=rootfs / ext4 defaults,noatime,errors=remount-ro 0 1
-EOF
-
-# Enable DHCP on wired and wireless interfaces via systemd-networkd
-# (systemd predictable naming renames eth0->end0, wlan0->wlx<MAC>)
-mkdir -p "$WORKDIR/etc/systemd/network"
-cat > "$WORKDIR/etc/systemd/network/10-eth0.network" <<EOF
-[Match]
-Name=end* eth*
-
-[Network]
-DHCP=yes
-EOF
-cat > "$WORKDIR/etc/systemd/network/20-wlan0.network" <<EOF
-[Match]
-Name=wl*
-
-[Network]
-DHCP=yes
-EOF
-chmod 644 "$WORKDIR/etc/systemd/network/10-eth0.network" "$WORKDIR/etc/systemd/network/20-wlan0.network"
-
-# Configure zram (built-in lzo-rle, 50% RAM ≈ 490 MiB)
-cat > "$WORKDIR/etc/default/zramswap" <<EOF
-ALGO=lzo-rle
-PERCENT=50
-PRIORITY=100
-EOF
-
 # Guard modprobe calls in /usr/sbin/zramswap because zram is built-in (=y)
 if [[ -f "$WORKDIR/usr/sbin/zramswap" ]]; then
   sed -i 's#modprobe zram || elog#test -b "${SWAP_DEV}" || modprobe zram || elog#' "$WORKDIR/usr/sbin/zramswap"
   sed -i 's#.*modprobe -r zram.*#    [ -d /sys/module/zram ] \&\& modprobe -r zram || true#' "$WORKDIR/usr/sbin/zramswap"
 fi
 
-# Install native C vop-fb-init helper (expands U-Boot WIN0 to full-screen ARGB8888 for simpledrm)
-if [[ -f "${REPO_ROOT}/tools/vop_fb_init.c" ]] && command -v aarch64-linux-gnu-gcc >/dev/null; then
-  echo "[fb] Cross-compiling and installing vop-fb-init"
-  aarch64-linux-gnu-gcc -O2 -Wall -Wextra -o "$WORKDIR/usr/local/sbin/vop-fb-init" "${REPO_ROOT}/tools/vop_fb_init.c"
-  aarch64-linux-gnu-strip "$WORKDIR/usr/local/sbin/vop-fb-init" 2>/dev/null || true
-  chmod 755 "$WORKDIR/usr/local/sbin/vop-fb-init"
-  cat > "$WORKDIR/etc/systemd/system/vop-fb-init.service" <<'EOF'
-[Unit]
-Description=Expand RK3368 VOP WIN0 to full-screen ARGB8888 for simpledrm
-DefaultDependencies=no
-After=local-fs.target
-Before=getty@tty1.service
-
-[Service]
-Type=oneshot
-ExecStart=/usr/local/sbin/vop-fb-init
-RemainAfterExit=yes
-
-[Install]
-WantedBy=multi-user.target
-EOF
-  ln -sf /etc/systemd/system/vop-fb-init.service "$WORKDIR/etc/systemd/system/multi-user.target.wants/vop-fb-init.service"
+# Cross-compile and install target-side native C helpers from src/
+if command -v aarch64-linux-gnu-gcc >/dev/null; then
+  if [[ -f "${SRC_DIR}/vop_fb_init.c" ]]; then
+    echo "[fb] Cross-compiling and installing vop-fb-init"
+    aarch64-linux-gnu-gcc -O2 -Wall -Wextra -o "$WORKDIR/usr/local/sbin/vop-fb-init" "${SRC_DIR}/vop_fb_init.c"
+    aarch64-linux-gnu-strip "$WORKDIR/usr/local/sbin/vop-fb-init" 2>/dev/null || true
+    chmod 755 "$WORKDIR/usr/local/sbin/vop-fb-init"
+  fi
+  if [[ -f "${SRC_DIR}/io_net_led.c" ]]; then
+    echo "[led] Cross-compiling and installing io-net-led daemon"
+    aarch64-linux-gnu-gcc -O2 -Wall -Wextra -o "$WORKDIR/usr/local/sbin/io-net-led" "${SRC_DIR}/io_net_led.c"
+    aarch64-linux-gnu-strip "$WORKDIR/usr/local/sbin/io-net-led" 2>/dev/null || true
+    chmod 755 "$WORKDIR/usr/local/sbin/io-net-led"
+  fi
+  if [[ -f "${SRC_DIR}/thermal_budget.c" ]]; then
+    echo "[thermal] Cross-compiling and installing thermal-budget daemon"
+    aarch64-linux-gnu-gcc -O2 -Wall -Wextra -o "$WORKDIR/usr/local/bin/thermal-budget" "${SRC_DIR}/thermal_budget.c"
+    aarch64-linux-gnu-strip "$WORKDIR/usr/local/bin/thermal-budget" 2>/dev/null || true
+    chmod 755 "$WORKDIR/usr/local/bin/thermal-budget"
+  fi
+else
+  echo "WARNING: aarch64-linux-gnu-gcc not found; skipping native C helpers" >&2
 fi
 
-# Ensure built-in rtl8xxxu binds cleanly after rootfs firmware is mounted
-cat > "$WORKDIR/usr/local/sbin/rtl8xxxu-rebind.sh" <<'EOF'
-#!/bin/sh
-for d in /sys/bus/usb/devices/*:*; do
-    [ -e "$d/modalias" ] || continue
-    grep -q "v0BDAp0179" "$d/modalias" || continue
-    [ -e "$d/driver" ] || basename "$d" > /sys/bus/usb/drivers/rtl8xxxu/bind 2>/dev/null || true
-done
-EOF
-chmod 755 "$WORKDIR/usr/local/sbin/rtl8xxxu-rebind.sh"
-cat > "$WORKDIR/etc/systemd/system/rtl8xxxu-rebind.service" <<'EOF'
-[Unit]
-Description=Bind rtl8xxxu USB Wi-Fi after rootfs firmware is available
-DefaultDependencies=no
-After=local-fs.target
-Before=sysinit.target
-
-[Service]
-Type=oneshot
-ExecStart=/usr/local/sbin/rtl8xxxu-rebind.sh
-
-[Install]
-WantedBy=sysinit.target
-EOF
-ln -sf /etc/systemd/system/rtl8xxxu-rebind.service "$WORKDIR/etc/systemd/system/sysinit.target.wants/rtl8xxxu-rebind.service"
-
-# Install native C io-net-led daemon (eMMC + network activity on bi-color LED)
-if [[ -f "${REPO_ROOT}/tools/io_net_led.c" ]] && command -v aarch64-linux-gnu-gcc >/dev/null; then
-  echo "[led] Cross-compiling and installing io-net-led daemon"
-  aarch64-linux-gnu-gcc -O2 -Wall -Wextra -o "$WORKDIR/usr/local/sbin/io-net-led" "${REPO_ROOT}/tools/io_net_led.c"
-  aarch64-linux-gnu-strip "$WORKDIR/usr/local/sbin/io-net-led" 2>/dev/null || true
-  chmod 755 "$WORKDIR/usr/local/sbin/io-net-led"
-  cat > "$WORKDIR/etc/systemd/system/io-net-led.service" <<'EOF'
-[Unit]
-Description=Bi-color LED activity indicator (eMMC + Network TX/RX)
-After=local-fs.target
-
-[Service]
-Type=simple
-ExecStart=/usr/local/sbin/io-net-led
-Restart=always
-RestartSec=2
-
-[Install]
-WantedBy=multi-user.target
-EOF
-  ln -sf /etc/systemd/system/io-net-led.service "$WORKDIR/etc/systemd/system/multi-user.target.wants/io-net-led.service"
-fi
-
-# Tune CPUFreq for responsive interactive SSH/console use on RK3368
-# (schedutil idles at 312 MHz ~96% of the time; ondemand + 600 MHz floor stays cool and snappy)
-cat > "$WORKDIR/etc/systemd/system/cpufreq-tune.service" <<'EOF'
-[Unit]
-Description=Tune RK3368 CPUFreq governor (ondemand, 600 MHz floor)
-After=local-fs.target
-
-[Service]
-Type=oneshot
-ExecStart=/bin/sh -c 'for c in cpu0 cpu4; do d=/sys/devices/system/cpu/$c/cpufreq; [ -d "$d" ] || continue; echo ondemand > "$d/scaling_governor"; echo 600000 > "$d/scaling_min_freq"; done; if [ -d /sys/devices/system/cpu/cpufreq/ondemand ]; then echo 40 > /sys/devices/system/cpu/cpufreq/ondemand/up_threshold; echo 20000 > /sys/devices/system/cpu/cpufreq/ondemand/sampling_rate; fi'
-RemainAfterExit=yes
-
-[Install]
-WantedBy=multi-user.target
-EOF
-ln -sf /etc/systemd/system/cpufreq-tune.service "$WORKDIR/etc/systemd/system/multi-user.target.wants/cpufreq-tune.service"
-
-# Install native C thermal-budget daemon (virtual energy-bucket throttling for RK808)
-if [[ -f "${REPO_ROOT}/tools/thermal_budget.c" ]] && command -v aarch64-linux-gnu-gcc >/dev/null; then
-  echo "[thermal] Cross-compiling and installing thermal-budget daemon"
-  aarch64-linux-gnu-gcc -O2 -Wall -Wextra -o "$WORKDIR/usr/local/bin/thermal-budget" "${REPO_ROOT}/tools/thermal_budget.c"
-  aarch64-linux-gnu-strip "$WORKDIR/usr/local/bin/thermal-budget" 2>/dev/null || true
-  chmod 755 "$WORKDIR/usr/local/bin/thermal-budget"
-  cat > "$WORKDIR/etc/systemd/system/thermal-budget.service" <<'EOF'
-[Unit]
-Description=Virtual thermal budget (CPUFreq energy-bucket) daemon for RK3368/RK808
-After=cpufreq-tune.service local-fs.target
-Wants=cpufreq-tune.service
-
-[Service]
-Type=simple
-ExecStart=/usr/local/bin/thermal-budget
-Restart=on-failure
-RestartSec=2
-
-[Install]
-WantedBy=multi-user.target
-EOF
-  ln -sf /etc/systemd/system/thermal-budget.service "$WORKDIR/etc/systemd/system/multi-user.target.wants/thermal-budget.service"
-fi
-
-# Cap systemd-journald disk usage on the 7 GiB eMMC
-mkdir -p "$WORKDIR/etc/systemd/journald.conf.d"
-cat > "$WORKDIR/etc/systemd/journald.conf.d/size-limit.conf" <<'EOF'
-[Journal]
-SystemMaxUse=64M
-SystemMaxFileSize=8M
-RuntimeMaxUse=16M
-MaxRetentionSec=14day
-Compress=yes
-EOF
-
-# Enable NEC IR protocol automatically for gpio-ir-receiver (GPIO3_PD6)
-mkdir -p "$WORKDIR/etc/udev/rules.d"
-cat > "$WORKDIR/etc/udev/rules.d/90-ir-nec.rules" <<'EOF'
-ACTION=="add", SUBSYSTEM=="rc", RUN+="/usr/bin/ir-keytable -s $name -p nec"
-EOF
-
-# Configure NTP servers for boards without a working battery-backed RTC
-mkdir -p "$WORKDIR/etc/systemd/timesyncd.conf.d"
-cat > "$WORKDIR/etc/systemd/timesyncd.conf.d/10-ntp.conf" <<EOF
-[Time]
-NTP=ntp.aliyun.com ntp.tencent.com pool.ntp.org
-FallbackNTP=0.debian.pool.ntp.org 1.debian.pool.ntp.org
-EOF
-
-# Enable serial console on ttyS1, networkd, timesyncd, ssh, zramswap
+# Enable serial console on ttyS1, networkd, timesyncd, ssh, zramswap, and board services
 chroot "$WORKDIR" /bin/bash -c "
   set -e
   systemctl enable systemd-networkd.service || true
@@ -291,6 +158,11 @@ chroot "$WORKDIR" /bin/bash -c "
   systemctl enable ssh.service || true
   systemctl enable serial-getty@ttyS1.service || true
   systemctl enable zramswap.service || true
+  systemctl enable vop-fb-init.service || true
+  systemctl enable rtl8xxxu-rebind.service || true
+  systemctl enable io-net-led.service || true
+  systemctl enable cpufreq-tune.service || true
+  systemctl enable thermal-budget.service || true
   passwd -d root
   sed -i -E 's/^#?PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
   sed -i -E 's/^#?PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config
@@ -314,9 +186,30 @@ fi
 
 rm -f "$WORKDIR/usr/bin/qemu-aarch64-static"
 
-echo "[6/6] Packing rootfs archive -> $OUT"
-tar --numeric-owner -C "$WORKDIR" -cf - . | zstd -T0 -6 -o "$OUT"
-ls -lh "$OUT"
+# Optional: embed built kernel modules tarball (e.g. from CI build-kernel job)
+if [[ -n "${MODULES_TAR:-}" ]]; then
+  if [[ ! -f "$MODULES_TAR" ]]; then
+    echo "ERROR: MODULES_TAR not found: $MODULES_TAR" >&2
+    exit 1
+  fi
+  echo "[mods] Extracting kernel modules from $MODULES_TAR -> $WORKDIR"
+  tar -xzf "$MODULES_TAR" -C "$WORKDIR"
+fi
+
+# Verify bundled userspace helpers were built and installed
+for helper in usr/local/sbin/vop-fb-init usr/local/sbin/io-net-led usr/local/bin/thermal-budget; do
+  if [[ ! -x "$WORKDIR/$helper" ]]; then
+    echo "WARNING: missing bundled helper: /$helper" >&2
+  fi
+done
+
+if [[ "${SKIP_TAR:-0}" != "1" ]]; then
+  echo "[6/6] Packing rootfs archive -> $OUT"
+  tar --numeric-owner -C "$WORKDIR" -cf - . | zstd -T0 -6 -o "$OUT"
+  ls -lh "$OUT"
+else
+  echo "[6/6] Skipping rootfs tarball (SKIP_TAR=1)"
+fi
 
 if [[ -n "$EXT4_OUT" ]]; then
   command -v mkfs.ext4 >/dev/null || { echo "ERROR: missing mkfs.ext4 for EXT4_OUT" >&2; exit 1; }

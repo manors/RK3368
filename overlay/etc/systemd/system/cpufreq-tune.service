@@ -1,0 +1,11 @@
+[Unit]
+Description=Tune RK3368 CPUFreq governor (ondemand, 600 MHz floor)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for c in cpu0 cpu4; do d=/sys/devices/system/cpu/$c/cpufreq; [ -d "$d" ] || continue; echo ondemand > "$d/scaling_governor"; echo 600000 > "$d/scaling_min_freq"; done; if [ -d /sys/devices/system/cpu/cpufreq/ondemand ]; then echo 40 > /sys/devices/system/cpu/cpufreq/ondemand/up_threshold; echo 20000 > /sys/devices/system/cpu/cpufreq/ondemand/sampling_rate; fi'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

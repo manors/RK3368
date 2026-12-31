@@ -167,7 +167,7 @@ $BB head -c $(wc -c < /data/local/tmp/boot_8p_720p.img) /dev/block/mmcblk0p6 | $
   - `mmcblk0p6` `32M@40M(boot)` — 持久化 Linux 6.12.123（剥离 Logo 后 **`23.06 MiB`**，余量 ~`9 MiB`）
   - `mmcblk0p7` `32M@72M(recovery)` — 救援 Linux 6.12.123（与 `boot` 等大，**`23.06 MiB`**）
   - `mmcblk0p8` `-(rootfs)`（`104M..end`）— ext4 `LABEL=rootfs`（`7.0G` 总容量 / `5.9G` 可用）
-- **冷启动 HDMI 自愈（`vop_fb_init.c`）**：冷启动时 U-Boot 可能在时钟/端接就绪前上电 DW-HDMI PHY，导致 `RX_SENSE0..3=0`（`STAT0 == 0x03`）或 TMDS 状态机卡死（即使 `STAT0 == 0xf3`）。`vop-fb-init` 在 `HPD=1` 时无条件翻转 `HDMI_PHY_CONF0`（`0x10 -> 50 ms -> 0x2e`），实测在 `720p` 与 `1080p` 双显示器上均可稳定冷启动自愈。
+- **冷启动 HDMI 自愈（`src/vop_fb_init.c`）**：冷启动时 U-Boot 可能在时钟/端接就绪前上电 DW-HDMI PHY，导致 `RX_SENSE0..3=0`（`STAT0 == 0x03`）或 TMDS 状态机卡死（即使 `STAT0 == 0xf3`）。`vop-fb-init` 在 `HPD=1` 时无条件翻转 `HDMI_PHY_CONF0`（`0x10 -> 50 ms -> 0x2e`），实测在 `720p` 与 `1080p` 双显示器上均可稳定冷启动自愈。
 - **硬件与服务验收**：
   - **CPU**：8 核在线（PSCI v1.0），**`reboot` 命令**经 `syscon-reboot`（CRU `0xff760280 = 0xfdb9`）硬复位正常。
   - **内存与 Swap**：`979 MiB` 总内存 / **`842 MiB` 可用** + **`489.9 MiB` `zram0`（`lzo-rle`）**。
@@ -222,8 +222,8 @@ $BB head -c $(wc -c < /data/local/tmp/boot_8p_720p.img) /dev/block/mmcblk0p6 | $
 > 2. **无风扇纯软件最稳组合**为 **`cpu0=1008 MHz` + `cpu4=1200 MHz`（`vdd_arm=1.175 V`）**，仅用原厂电压即稳定跑完 10 分钟 8 核满载（`AES-128-CBC` `6.62 GB/s` / `SHA-256` `3.66 GB/s` / `SHA-512` `0.89 GB/s`）。
 > 3. 若需长期跑满 `1200 + 1416 MHz`，需给 **RK808 芯片本体**补充主动风冷或低热阻散热桥（如 `0.5~1 mm` 薄导热垫 + 金属垫高块，不宜用 `5 mm` 厚旧硅胶垫）。
 
-### 3. 虚拟热预算守护进程（`tools/thermal_budget.c`）
-- 针对 `TSADC` 不可用的限制，新增轻量原生 C 守护进程 [thermal_budget.c](../tools/thermal_budget.c)（`19 KB`，零外部依赖，托管为 `thermal-budget.service`）。
+### 3. 虚拟热预算守护进程（`src/thermal_budget.c`）
+- 针对 `TSADC` 不可用的限制，新增轻量原生 C 守护进程 [thermal_budget.c](../src/thermal_budget.c)（`19 KB`，零外部依赖，托管为 `thermal-budget.service`）。
 - 每 `200 ms` 读取两簇实际 CPU 利用率（`/proc/stat`）、频率与 `vdd_arm`，按归一化功耗 $P_{\text{rel}} = (V / 1.175)^2 \cdot (f_l u_l + f_b u_b)/(1008+1200)$ 做漏桶积分（`P_SAFE = 0.95`，`E_HIGH = 1.5` / `E_LOW = 0.0` / `E_MAX = 4.0`，当 `p_rel >= 1.35` 即 8 核满血 `1.300 V` 时按 **2 倍速率**加权积分）：
   - **短时突发与轻中载（单核/≤4 核，`p_rel < 0.95`）**：全开 `1200 + 1416 MHz @ 1.300 V`，不触发退档。
   - **8 核持续满载**：约 **1.5–2 s** 内即主动退档至 `1008 + 1200 MHz @ 1.175 V` 稳态安全区；持续满载期间（`p_rel = 1.00 > 0.95`）保持 `SAFE` 状态不抖动。

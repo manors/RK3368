@@ -37,12 +37,17 @@
 │   └── ttl_boot.log              # 原厂 TTL 引导日志
 ├── dts/
 │   └── rk3368-himedia-box.dts    # 主线 Linux 6.12 设备树（零内核源码补丁）
-├── tools/
+├── overlay/                      # rootfs 静态配置与 systemd 单元覆盖层
+│   ├── etc/                      # fstab、zramswap、networkd、journald、timesyncd、udev、systemd units
+│   └── usr/local/sbin/           # 目标机辅助脚本（rtl8xxxu-rebind.sh）
+├── src/                          # 目标机原生 C 程序与守护进程源码
+│   ├── io_net_led.c              # 轻量原生 C 双色 LED 活动指示守护进程（eMMC + 网络 TX/RX）
+│   ├── thermal_budget.c          # 轻量原生 C 虚拟热预算（漏桶降频）守护进程
+│   └── vop_fb_init.c             # 轻量原生 C VOP WIN0 扩屏与 HDMI 冷启动自愈工具
+├── tools/                        # 宿主机构建 / 打包 / 补丁 / 串口辅助脚本
 │   ├── build_busybox_static.sh   # 交叉编译静态 aarch64 busybox（补齐原厂 Android 缺失工具）
 │   ├── build_debian_rootfs.sh    # 构建 Debian 13 (trixie) arm64 rootfs 及可选 ext4 镜像
 │   ├── build_kernel.sh           # 一键拉取/编译 Linux 6.12 LTS、DTB 并打包 boot.img
-│   ├── io_net_led.c              # 轻量原生 C 双色 LED 活动指示守护进程（eMMC + 网络 TX/RX）
-│   ├── vop_fb_init.c             # 轻量原生 C VOP WIN0 扩屏工具（simpledrm 全屏 1280×720 ARGB8888）
 │   ├── pack_rk_boot.py           # Rockchip 2014.10 兼容 boot.img 打包器（16K 页 + RSCE + 空 cpio）
 │   ├── patch_uboot_bootdelay.py  # U-Boot bootdelay 补丁工具（含 CRC32/SHA1 重算）
 │   └── uboot_boot_recovery.py    # 串口重启并中断 U-Boot 进入 rkboot # / 启动 recovery 的辅助脚本
@@ -60,8 +65,9 @@
 | `pack_rk_boot.py` | 将未压缩 ARM64 `Image`、空 gzipped newc cpio ramdisk 与 Rockchip `RSCE`（含 `rk-kernel.dtb`）打包为 `ANDROID!` 16 KB 页 `boot.img` | `python3 tools/pack_rk_boot.py --kernel Image --dtb rk3368-himedia-box.dtb --out backup/boot.img` |
 | `patch_uboot_bootdelay.py` | 校验原厂 `uboot.img` SHA256 后修补 4 份 `LOADER  ` 副本（`bootdelay`、跳过零延时 HDMI HPD 检测、放宽 PLL 锁定超时），自动重算 CRC32 和 SHA1 | `python3 tools/patch_uboot_bootdelay.py --in backup/partitions/uboot.img.gz --out backup/uboot_bootdelay1_hdmi.img --delay 1` |
 | `build_busybox_static.sh` | 交叉编译静态 `aarch64` `busybox`（含 `dd`/`sha256sum`/`head`/`tar`/`gzip`/`nc` 等），供纯净原厂 Android `su` 下使用 | `bash tools/build_busybox_static.sh` |
-| `io_net_led.c` | 原生 C 双色 LED 活动指示守护进程（`10 KB`、`~428K` 内存），监听 eMMC 与非 `lo` 网卡流量（门限 `512 B / 50 ms`） | `aarch64-linux-gnu-gcc -O2 -o io-net-led tools/io_net_led.c` |
-| `vop_fb_init.c` | 原生 C 工具（`13 KB`），读取 VOP 有效时序做 `WIN0` 硬件缩放适配 `720p`/`1080p`，并在 `HPD=1` 时翻转 `HDMI_PHY_CONF0`（`0x10 -> 50 ms -> 0x2e`）完成冷启动自愈 | `aarch64-linux-gnu-gcc -O2 -o vop-fb-init tools/vop_fb_init.c` |
+| `src/io_net_led.c` | 原生 C 双色 LED 活动指示守护进程（`10 KB`、`~428K` 内存），监听 eMMC 与非 `lo` 网卡流量（门限 `512 B / 50 ms`） | `aarch64-linux-gnu-gcc -O2 -o io-net-led src/io_net_led.c` |
+| `src/vop_fb_init.c` | 原生 C 工具（`13 KB`），读取 VOP 有效时序做 `WIN0` 硬件缩放适配 `720p`/`1080p`，并在 `HPD=1` 时翻转 `HDMI_PHY_CONF0`（`0x10 -> 50 ms -> 0x2e`）完成冷启动自愈 | `aarch64-linux-gnu-gcc -O2 -o vop-fb-init src/vop_fb_init.c` |
+| `src/thermal_budget.c` | 原生 C 虚拟热预算守护进程（`19 KB`），按 `V^2 * f * load` 漏桶积分防止 RK808 无风扇持续满载过热复位 | `aarch64-linux-gnu-gcc -O2 -o thermal-budget src/thermal_budget.c` |
 | `build_debian_rootfs.sh` | 基于 `debootstrap` + `qemu-aarch64-static` 构建 Debian 13 (`trixie`) arm64 rootfs，支持代理环境变量、`AUTH_KEYS` 与可选 `EXT4_OUT` | `sudo -E NO_CHECK_GPG=1 AUTH_KEYS=~/.ssh/authorized_keys EXT4_OUT=./backup/trixie_rootfs.img bash tools/build_debian_rootfs.sh` |
 | `uboot_boot_recovery.py` | 向串口发送重启并连续发送 `Ctrl+C` 捕获 `rkboot #`，随后执行指定命令（如 `bootrk recovery`） | `python3 tools/uboot_boot_recovery.py --port /dev/ttyUSB0 --cmd "bootrk recovery"` |
 

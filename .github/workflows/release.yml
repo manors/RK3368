@@ -30,21 +30,20 @@ jobs:
             gcc-aarch64-linux-gnu libc6-dev-arm64-cross kmod libelf-dev libssl-dev \
             make python3 rsync xz-utils zstd
 
-      - name: Build mainline Linux 6.12 LTS kernel, DTB, and modules
+      - name: Build mainline Linux 6.12 LTS kernel and modules
         run: |
           mkdir -p dist /tmp/rk3368-mods
           OUT="${GITHUB_WORKSPACE}/dist/boot_6.12_rk3368_720p.img" bash tools/build_kernel.sh
-          cp "${KERNEL_DIR}/arch/arm64/boot/dts/rockchip/rk3368-himedia-box.dtb" dist/
           make -C "${KERNEL_DIR}" -j"$(nproc)" ARCH=arm64 CROSS_COMPILE="${CROSS_COMPILE}" modules
           make -C "${KERNEL_DIR}" ARCH=arm64 CROSS_COMPILE="${CROSS_COMPILE}" \
             INSTALL_MOD_PATH=/tmp/rk3368-mods INSTALL_MOD_STRIP=1 modules_install
           tar -czf dist/modules_6.12_rk3368.tar.gz -C /tmp/rk3368-mods lib/modules
 
-      - name: Cross-compile userspace helpers
+      - name: Verify userspace helpers compile cleanly
         run: |
-          ${CROSS_COMPILE}gcc -O2 -Wall -Wextra -o dist/io-net-led tools/io_net_led.c
-          ${CROSS_COMPILE}gcc -O2 -Wall -Wextra -o dist/vop-fb-init tools/vop_fb_init.c
-          ${CROSS_COMPILE}gcc -O2 -Wall -Wextra -o dist/thermal-budget tools/thermal_budget.c
+          ${CROSS_COMPILE}gcc -O2 -Wall -Wextra -o /tmp/io-net-led src/io_net_led.c
+          ${CROSS_COMPILE}gcc -O2 -Wall -Wextra -o /tmp/vop-fb-init src/vop_fb_init.c
+          ${CROSS_COMPILE}gcc -O2 -Wall -Wextra -o /tmp/thermal-budget src/thermal_budget.c
 
       - name: Verify boot image fits 32 MiB partition
         run: |
@@ -54,17 +53,30 @@ jobs:
           test "${SIZE}" -lt "${MAX}"
           ls -lh dist/
 
-      - name: Upload kernel artifacts
+      - name: Upload boot image artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kernel-artifacts
-          path: dist/*
+          name: boot-artifact
+          path: dist/boot_6.12_rk3368_720p.img
+
+      - name: Upload modules artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: modules-artifact
+          path: dist/modules_6.12_rk3368.tar.gz
 
   build-rootfs:
+    needs: [build-kernel]
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Download kernel modules
+        uses: actions/download-artifact@v4
+        with:
+          name: modules-artifact
+          path: /tmp/rk3368-mods-dl
 
       - name: Install rootfs build dependencies
         run: |
@@ -73,39 +85,40 @@ jobs:
             debootstrap qemu-user-static binfmt-support e2fsprogs tar zstd \
             gcc-aarch64-linux-gnu libc6-dev-arm64-cross
 
-      - name: Build Debian 13 (trixie) arm64 rootfs
+      - name: Build Debian 13 (trixie) arm64 rootfs image (with modules & helpers)
         run: |
           mkdir -p dist-rootfs
           sudo -E \
             NO_CHECK_GPG=1 \
-            OUT="${GITHUB_WORKSPACE}/dist-rootfs/debian-trixie-arm64.tar.zst" \
-            EXT4_OUT="${GITHUB_WORKSPACE}/dist-rootfs/trixie_rootfs.img" \
+            SKIP_TAR=1 \
+            MODULES_TAR="/tmp/rk3368-mods-dl/modules_6.12_rk3368.tar.gz" \
+            EXT4_OUT="${GITHUB_WORKSPACE}/dist-rootfs/rk3368-debian13-rootfs.img" \
             bash tools/build_debian_rootfs.sh
           sudo chown -R "$(id -u):$(id -g)" dist-rootfs
-          zstd -T0 --rm dist-rootfs/trixie_rootfs.img -o dist-rootfs/trixie_rootfs.img.zst
+          zstd -T0 --rm dist-rootfs/rk3368-debian13-rootfs.img -o dist-rootfs/rk3368-debian13-rootfs.img.zst
           ls -lh dist-rootfs/
 
-      - name: Upload rootfs artifacts
+      - name: Upload rootfs artifact
         uses: actions/upload-artifact@v4
         with:
-          name: rootfs-artifacts
-          path: dist-rootfs/*
+          name: rootfs-artifact
+          path: dist-rootfs/rk3368-debian13-rootfs.img.zst
 
   release:
     needs: [build-kernel, build-rootfs]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
-      - name: Download kernel artifacts
+      - name: Download boot image
         uses: actions/download-artifact@v4
         with:
-          name: kernel-artifacts
+          name: boot-artifact
           path: release-dist
 
-      - name: Download rootfs artifacts
+      - name: Download rootfs image
         uses: actions/download-artifact@v4
         with:
-          name: rootfs-artifacts
+          name: rootfs-artifact
           path: release-dist
 
       - name: Generate unified SHA256SUMS

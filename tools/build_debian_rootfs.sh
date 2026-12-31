@@ -233,6 +233,30 @@ WantedBy=multi-user.target
 EOF
 ln -sf /etc/systemd/system/cpufreq-tune.service "$WORKDIR/etc/systemd/system/multi-user.target.wants/cpufreq-tune.service"
 
+# Install native C thermal-budget daemon (virtual energy-bucket throttling for RK808)
+if [[ -f "${REPO_ROOT}/tools/thermal_budget.c" ]] && command -v aarch64-linux-gnu-gcc >/dev/null; then
+  echo "[thermal] Cross-compiling and installing thermal-budget daemon"
+  aarch64-linux-gnu-gcc -O2 -Wall -Wextra -o "$WORKDIR/usr/local/bin/thermal-budget" "${REPO_ROOT}/tools/thermal_budget.c"
+  aarch64-linux-gnu-strip "$WORKDIR/usr/local/bin/thermal-budget" 2>/dev/null || true
+  chmod 755 "$WORKDIR/usr/local/bin/thermal-budget"
+  cat > "$WORKDIR/etc/systemd/system/thermal-budget.service" <<'EOF'
+[Unit]
+Description=Virtual thermal budget (CPUFreq energy-bucket) daemon for RK3368/RK808
+After=cpufreq-tune.service local-fs.target
+Wants=cpufreq-tune.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/thermal-budget
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  ln -sf /etc/systemd/system/thermal-budget.service "$WORKDIR/etc/systemd/system/multi-user.target.wants/thermal-budget.service"
+fi
+
 # Enable NEC IR protocol automatically for gpio-ir-receiver (GPIO3_PD6)
 mkdir -p "$WORKDIR/etc/udev/rules.d"
 cat > "$WORKDIR/etc/udev/rules.d/90-ir-nec.rules" <<'EOF'

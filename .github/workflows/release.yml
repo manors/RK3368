@@ -44,6 +44,7 @@ jobs:
         run: |
           ${CROSS_COMPILE}gcc -O2 -Wall -Wextra -o dist/io-net-led tools/io_net_led.c
           ${CROSS_COMPILE}gcc -O2 -Wall -Wextra -o dist/vop-fb-init tools/vop_fb_init.c
+          ${CROSS_COMPILE}gcc -O2 -Wall -Wextra -o dist/thermal-budget tools/thermal_budget.c
 
       - name: Verify boot image fits 32 MiB partition
         run: |

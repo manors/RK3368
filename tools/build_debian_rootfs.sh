@@ -216,6 +216,23 @@ EOF
   ln -sf /etc/systemd/system/io-net-led.service "$WORKDIR/etc/systemd/system/multi-user.target.wants/io-net-led.service"
 fi
 
+# Tune CPUFreq for responsive interactive SSH/console use on RK3368
+# (schedutil idles at 312 MHz ~96% of the time; ondemand + 600 MHz floor stays cool and snappy)
+cat > "$WORKDIR/etc/systemd/system/cpufreq-tune.service" <<'EOF'
+[Unit]
+Description=Tune RK3368 CPUFreq governor (ondemand, 600 MHz floor)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for c in cpu0 cpu4; do d=/sys/devices/system/cpu/$c/cpufreq; [ -d "$d" ] || continue; echo ondemand > "$d/scaling_governor"; echo 600000 > "$d/scaling_min_freq"; done; if [ -d /sys/devices/system/cpu/cpufreq/ondemand ]; then echo 40 > /sys/devices/system/cpu/cpufreq/ondemand/up_threshold; echo 20000 > /sys/devices/system/cpu/cpufreq/ondemand/sampling_rate; fi'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+EOF
+ln -sf /etc/systemd/system/cpufreq-tune.service "$WORKDIR/etc/systemd/system/multi-user.target.wants/cpufreq-tune.service"
+
 # Enable NEC IR protocol automatically for gpio-ir-receiver (GPIO3_PD6)
 mkdir -p "$WORKDIR/etc/udev/rules.d"
 cat > "$WORKDIR/etc/udev/rules.d/90-ir-nec.rules" <<'EOF'

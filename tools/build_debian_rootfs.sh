@@ -257,6 +257,17 @@ EOF
   ln -sf /etc/systemd/system/thermal-budget.service "$WORKDIR/etc/systemd/system/multi-user.target.wants/thermal-budget.service"
 fi
 
+# Cap systemd-journald disk usage on the 7 GiB eMMC
+mkdir -p "$WORKDIR/etc/systemd/journald.conf.d"
+cat > "$WORKDIR/etc/systemd/journald.conf.d/size-limit.conf" <<'EOF'
+[Journal]
+SystemMaxUse=64M
+SystemMaxFileSize=8M
+RuntimeMaxUse=16M
+MaxRetentionSec=14day
+Compress=yes
+EOF
+
 # Enable NEC IR protocol automatically for gpio-ir-receiver (GPIO3_PD6)
 mkdir -p "$WORKDIR/etc/udev/rules.d"
 cat > "$WORKDIR/etc/udev/rules.d/90-ir-nec.rules" <<'EOF'
